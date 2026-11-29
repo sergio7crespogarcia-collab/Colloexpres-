@@ -146,11 +146,39 @@ Máximo 35 productos. No incluyas precios. Si la petición no trata de compra, d
 });
 
 
+function buildFreeMenu(prompt) {
+  const days = [
+    {day:"Lunes",lunch:"Lentejas estofadas con verduras",dinner:"Tortilla de patata con ensalada"},
+    {day:"Martes",lunch:"Pollo al horno con patatas y zanahoria",dinner:"Crema de calabacín y tostadas con queso"},
+    {day:"Miércoles",lunch:"Arroz con verduras y huevo",dinner:"Merluza al horno con tomate"},
+    {day:"Jueves",lunch:"Pasta con tomate casero y atún",dinner:"Ensalada completa de garbanzos"},
+    {day:"Viernes",lunch:"Albóndigas con arroz",dinner:"Quesadillas de verduras y queso"},
+    {day:"Sábado",lunch:"Guiso de patatas con verduras y pollo",dinner:"Pizza casera de verduras"},
+    {day:"Domingo",lunch:"Macarrones gratinados y ensalada",dinner:"Sopa de verduras y tortilla francesa"}
+  ];
+  const shopping_list = [
+    {name:"Lentejas",quantity:"500 g"},{name:"Patatas",quantity:"2 kg"},{name:"Huevos",quantity:"12 unidades"},
+    {name:"Cebollas",quantity:"4 unidades"},{name:"Zanahorias",quantity:"1 kg"},{name:"Calabacines",quantity:"3 unidades"},
+    {name:"Pollo",quantity:"1,2 kg"},{name:"Merluza",quantity:"600 g"},{name:"Arroz",quantity:"500 g"},
+    {name:"Pasta",quantity:"1 kg"},{name:"Tomate triturado",quantity:"2 botes"},{name:"Atún",quantity:"2 latas"},
+    {name:"Garbanzos cocidos",quantity:"2 botes"},{name:"Carne picada",quantity:"500 g"},{name:"Queso",quantity:"400 g"},
+    {name:"Tortillas de trigo",quantity:"1 paquete"},{name:"Harina",quantity:"500 g"},{name:"Levadura",quantity:"1 sobre"},
+    {name:"Lechuga",quantity:"2 unidades"},{name:"Tomates",quantity:"6 unidades"},{name:"Verduras variadas",quantity:"1 kg"},
+    {name:"Caldo",quantity:"1 litro"}
+  ];
+  return {
+    summary:"Menú semanal básico gratuito preparado sin IA. Es una propuesta general: revisa cantidades, gustos y posibles alergias antes de usarla.",
+    days,
+    shopping_list,
+    mode:"free_template"
+  };
+}
+
 app.post("/api/generate-menu", async (req, res) => {
   try {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
     if (!prompt || prompt.length > 2000) return res.status(400).json({ error: "Describe el menú en un máximo de 2.000 caracteres." });
-    if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "Falta configurar OPENAI_API_KEY en Render." });
+    if (!process.env.OPENAI_API_KEY) return res.json(buildFreeMenu(prompt));
     const instructions = `Eres el planificador de comidas de COLLOEXPRES para hogares de España y Portugal.
 Crea un menú semanal de lunes a domingo con comida y cena. Adapta recetas, presupuesto, personas, alergias y preferencias indicadas por el usuario. Si faltan datos, propone platos sencillos, variados y económicos. No afirmes que un plato es apto para alergias si no puedes garantizarlo; indica que hay que revisar etiquetas y contaminación cruzada.
 Devuelve exclusivamente JSON con esta forma:
@@ -166,7 +194,7 @@ Incluye siete días y una lista de compra consolidada. No incluyas precios ni ma
       })
     });
     const payload = await upstream.json();
-    if (!upstream.ok) return res.status(502).json({ error: friendlyAIError(payload, "El proveedor de IA devolvió un error.") });
+    if (!upstream.ok) {\n      const message = friendlyAIError(payload, "El proveedor de IA devolvió un error.");\n      if (/se quedó sin saldo|sin crédito|billing|insufficient_quota/i.test(message + " " + String(payload?.error?.code || ""))) return res.json(buildFreeMenu(prompt));\n      return res.status(502).json({ error: message });\n    }
     const outputText = (payload.output || []).flatMap(part => part.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\\n");
     if (!outputText) return res.status(502).json({ error: "La IA no devolvió un menú utilizable." });
     const parsed = JSON.parse(outputText);
