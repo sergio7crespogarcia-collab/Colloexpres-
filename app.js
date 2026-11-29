@@ -1,5 +1,17 @@
 const $ = (id) => document.getElementById(id);
-let items = [];
+const BASKET_STORAGE_KEY = "colloexpres-shopping-list-v1";
+function loadBasket(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(BASKET_STORAGE_KEY) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(item => item && typeof item.name === 'string').slice(0, 500).map((item, index) => ({
+      id: typeof item.id === "string" ? item.id : "saved-" + index,
+      name: item.name.slice(0, 240),
+      done: Boolean(item.done)
+    }));
+  } catch (_) { return []; }
+}
+let items = loadBasket();
 function addItem(value){
   const name=value.trim();
   if(!name) return;
@@ -8,6 +20,7 @@ function addItem(value){
   render();
 }
 function render(){
+  try { localStorage.setItem(BASKET_STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
   $("itemCount").textContent=items.length;
   const list=$("shoppingList");
   list.innerHTML="";
