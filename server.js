@@ -194,7 +194,11 @@ Incluye siete días y una lista de compra consolidada. No incluyas precios ni ma
       })
     });
     const payload = await upstream.json();
-    if (!upstream.ok) {\n      const message = friendlyAIError(payload, "El proveedor de IA devolvió un error.");\n      if (/se quedó sin saldo|sin crédito|billing|insufficient_quota/i.test(message + " " + String(payload?.error?.code || ""))) return res.json(buildFreeMenu(prompt));\n      return res.status(502).json({ error: message });\n    }
+    if (!upstream.ok) {
+      const message = friendlyAIError(payload, "El proveedor de IA devolvió un error.");
+      if (/se quedó sin saldo|sin crédito|billing|insufficient_quota/i.test(message + " " + String(payload?.error?.code || ""))) return res.json(buildFreeMenu(prompt));
+      return res.status(502).json({ error: message });
+    }
     const outputText = (payload.output || []).flatMap(part => part.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\\n");
     if (!outputText) return res.status(502).json({ error: "La IA no devolvió un menú utilizable." });
     const parsed = JSON.parse(outputText);
