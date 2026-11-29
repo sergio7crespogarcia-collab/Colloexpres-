@@ -36,18 +36,32 @@ function render(){
   });
 }
 function compare(){
-  if(!items.length){$("productInput").focus();return;}
+  const pendingItems=items.filter(item=>!item.done);
+  if(!pendingItems.length){
+    $("productInput").focus();
+    $("savingCard").textContent="Añade productos pendientes a tu cesta para preparar la comparación.";
+    $("results").classList.remove("hidden");
+    $("results").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
   const selected=[...document.querySelectorAll('input[name="retailer"]:checked')].map(x=>x.value);
   const stores=selected.length?selected:["DIA","Eroski","Gadis","Familia","Mercadona","Carrefour","Alcampo","Lidl","Aldi","Continente (PT)","Auchan (PT)"];
   $("storeResults").innerHTML="";
   stores.forEach(store=>{
     const card=document.createElement("article");card.className="store-card";
     const title=document.createElement("div");title.className="store-name";title.textContent=store;
-    const status=document.createElement("div");status.className="store-price pending-price";status.textContent="Pendiente";
-    const note=document.createElement("div");note.className="store-meta";note.textContent="Tienda seleccionada · falta conectar precios reales de tu zona";
-    card.append(title,status,note);$("storeResults").append(card);
+    const status=document.createElement("div");status.className="store-price pending-price";status.textContent="Precios por consultar";
+    const note=document.createElement("div");note.className="store-meta";note.textContent="Consulta cada producto en "+store+". COLLOEXPRES no dispone aún de precios verificados en tiempo real.";
+    const list=document.createElement("ul");list.className="store-product-list";
+    pendingItems.forEach(item=>{
+      const li=document.createElement("li");
+      const name=document.createElement("span");name.textContent=item.name;
+      const link=document.createElement("a");link.href="https://www.google.com/search?q="+encodeURIComponent(store+" "+item.name+" precio");link.target="_blank";link.rel="noopener noreferrer";link.textContent="Buscar precio ↗";
+      li.append(name,link);list.append(li);
+    });
+    card.append(title,status,note,list);$("storeResults").append(card);
   });
-  $("savingCard").innerHTML="<div><strong>Comparación en preparación</strong><p>Tu lista tiene "+items.filter(x=>!x.done).length+" productos. Aún no hay precios reales conectados para calcular el ahorro.</p></div>";
+  $("savingCard").textContent="Tu cesta tiene "+pendingItems.length+" productos pendientes y "+stores.length+" supermercados seleccionados. Abre las búsquedas para consultar los precios publicados por cada tienda; el ahorro no se calcula porque todavía no hay conexión de precios verificados.";
   $("results").classList.remove("hidden");
   $("results").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -96,9 +110,24 @@ $("menuBtn").addEventListener("click", async () => {
     const response=await fetch("/api/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo crear el menú.");
     const heading=document.createElement("p");heading.className="menu-summary";heading.textContent=data.summary||"Tu menú semanal";output.append(heading);
-    (data.days||[]).forEach(day=>{
+    (data.days||[]).forEach((day,index)=>{
       const card=document.createElement("article");card.className="day-card";
-      const h=document.createElement("h4");h.textContent=day.day||"Día";const lunch=document.createElement("p");lunch.textContent="Comida: "+(day.lunch||"Por definir");const dinner=document.createElement("p");dinner.textContent="Cena: "+(day.dinner||"Por definir");card.append(h,lunch,dinner);output.append(card);
+      const h=document.createElement("h4");h.textContent=day.day||("Día "+(index+1));
+      const lunch=document.createElement("p");lunch.className="day-lunch";lunch.textContent="Comida: "+(day.lunch||"Por definir");
+      const dinner=document.createElement("p");dinner.className="day-dinner";dinner.textContent="Cena: "+(day.dinner||"Por definir");
+      const edit=document.createElement("button");edit.type="button";edit.className="day-edit-btn";edit.textContent="✏️ Modificar este día";
+      const editor=document.createElement("div");editor.className="day-editor hidden";
+      const lunchLabel=document.createElement("label");lunchLabel.textContent="Comida";
+      const lunchInput=document.createElement("input");lunchInput.type="text";lunchInput.value=day.lunch||"";lunchInput.maxLength=180;
+      const dinnerLabel=document.createElement("label");dinnerLabel.textContent="Cena";
+      const dinnerInput=document.createElement("input");dinnerInput.type="text";dinnerInput.value=day.dinner||"";dinnerInput.maxLength=180;
+      const save=document.createElement("button");save.type="button";save.className="primary-btn day-save-btn";save.textContent="Guardar cambios";
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="text-button day-cancel-btn";cancel.textContent="Cancelar";
+      editor.append(lunchLabel,lunchInput,dinnerLabel,dinnerInput,save,cancel);
+      edit.addEventListener("click",()=>{lunchInput.value=lunch.textContent.replace(/^Comida:\\s*/,"");dinnerInput.value=dinner.textContent.replace(/^Cena:\\s*/,"");editor.classList.remove("hidden");edit.classList.add("hidden");});
+      save.addEventListener("click",()=>{lunch.textContent="Comida: "+(lunchInput.value.trim()||"Por definir");dinner.textContent="Cena: "+(dinnerInput.value.trim()||"Por definir");editor.classList.add("hidden");edit.classList.remove("hidden");});
+      cancel.addEventListener("click",()=>{editor.classList.add("hidden");edit.classList.remove("hidden");});
+      card.append(h,lunch,dinner,edit,editor);output.append(card);
     });
     const listTitle=document.createElement("h4");listTitle.textContent="Lista de ingredientes";output.append(listTitle);
     const ul=document.createElement("ul");
@@ -126,6 +155,11 @@ $("menuBtn").addEventListener("click", async () => {
   const ai=workspace.querySelector(".ai-panel");
   const menu=workspace.querySelector(".menu-panel");
   const retailers=workspace.querySelector(".retailers-panel");
+  const retailerCompareButton=document.createElement("button");
+  retailerCompareButton.type="button";retailerCompareButton.className="primary-btn retailer-compare-btn";
+  retailerCompareButton.textContent="Comparar mi cesta en estas tiendas →";
+  retailerCompareButton.addEventListener("click",()=>{compare();});
+  retailers.append(retailerCompareButton);
   const list=workspace.querySelector(".list-area");
   const compare=workspace.querySelector(".compare-row");
   const results=document.getElementById("results");
