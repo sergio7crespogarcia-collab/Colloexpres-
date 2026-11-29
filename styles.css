@@ -1164,3 +1164,19 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 @keyframes pepa-work-pulse{to{transform:scale(1.045)}}
 @keyframes pepa-dot-blink{to{opacity:.35;transform:scale(.75)}}
 @media(prefers-reduced-motion:reduce){.pepa-voice-face .pepa-avatar,.pepa-activity-dot{animation:none!important}}
+
+
+/* COLLOEXPRES: comparison and editable weekly menu */
+.retailer-compare-btn{width:100%;margin-top:18px}
+.store-product-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.store-product-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.store-product-list li span{min-width:0;overflow-wrap:anywhere}
+.store-product-list a{flex-shrink:0;color:var(--green2);font-weight:700;text-decoration:none}
+.store-product-list a:hover{text-decoration:underline}
+.day-edit-btn,.day-save-btn,.day-cancel-btn{margin-top:12px}
+.day-editor{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;padding:14px;background:#f5f8f3;border-radius:12px}
+.day-editor label{font-size:12px;font-weight:700}
+.day-editor input{width:100%;min-width:0;padding:11px;border:1px solid #dce5db;border-radius:9px;font:inherit;background:white}
+.day-editor .day-save-btn{width:100%}
+.day-editor .day-cancel-btn{justify-self:start}
+@media(max-width:520px){.store-product-list li{align-items:flex-start;flex-direction:column;gap:6px}}
