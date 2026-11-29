@@ -1265,12 +1265,17 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 /* Fondo decorativo con todos los logotipos de supermercados */
 #supermercados.retailers-panel,.online-shopping-panel{position:relative;isolation:isolate;overflow:hidden}
 #supermercados.retailers-panel::before,.online-shopping-panel::before{content:none!important}
-.retailer-logo-watermark{position:absolute;inset:0;z-index:0!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr));align-items:center;justify-items:center;gap:12px;padding:20px;opacity:.30;pointer-events:none}
-.retailer-logo-watermark img{display:block;width:min(70px,70%);height:64px;object-fit:contain;filter:saturate(1.1)}
+.retailer-logo-watermark{position:absolute;inset:0;z-index:0!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr));align-items:center;justify-items:center;gap:12px;padding:20px;opacity:.88;pointer-events:none}
+.retailer-logo-watermark img{display:block;width:min(92px,82%);height:82px;object-fit:contain;filter:none;opacity:1}
 #supermercados.retailers-panel>*:not(.retailer-logo-watermark),.online-shopping-panel>*:not(.retailer-logo-watermark){position:relative;z-index:1}
 #supermercados .retailer-logo-card{border-color:#d8d8d2!important;color:#30332f!important}
 #supermercados .retailer-logo-card:has(input:checked){border-color:#315f8a!important;background:#f0f5fa!important;box-shadow:0 0 0 2px #315f8a20!important}
 #supermercados .retailer-logo-card input{accent-color:#315f8a!important}
 #supermercados .retailer-logo-card small{color:#656862!important}
-@media(max-width:520px){.retailer-logo-watermark{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(76px,1fr));gap:8px;padding:12px}.retailer-logo-watermark img{width:min(62px,72%);height:56px}}
+@media(max-width:520px){.retailer-logo-watermark{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(76px,1fr));gap:8px;padding:12px}.retailer-logo-watermark img{width:min(82px,84%);height:72px}}
 #supermercados.retailers-panel>* ,.online-shopping-panel>*{position:relative;z-index:1}
+
+/* Neutralizar el fondo verdoso del libro en las páginas interiores */
+.book-page:not([data-page="0"]){background:#fff!important}
+.book-page:not([data-page="0"])::before{content:none!important;display:none!important}
+#supermercados.retailers-panel{background:#fff!important}
