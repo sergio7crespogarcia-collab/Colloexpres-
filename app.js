@@ -22,6 +22,7 @@ function addItem(value){
 function render(){
   try { localStorage.setItem(BASKET_STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
   $("itemCount").textContent=items.length;
+  renderOnlineBasket();
   const list=$("shoppingList");
   list.innerHTML="";
   if(!items.length){list.innerHTML='<li class="empty-state">Tu lista está vacía. Añade el primer producto para empezar.</li>';return;}
@@ -86,15 +87,51 @@ $("productInput").addEventListener("keydown",e=>{if(e.key==="Enter")addItem($("p
 document.querySelectorAll("[data-item]").forEach(b=>b.addEventListener("click",()=>addItem(b.dataset.item)));
 $("clearBtn").addEventListener("click",()=>{items=[];render();$("results").classList.add("hidden");});
 $("compareBtn").addEventListener("click",compare);
-const onlineSearch=$("onlineProductSearch");
-const amazonOnlineLink=document.querySelector('.online-store-link[data-store="Amazon"]');
-function updateOnlineAmazonSearch(){
- const query=onlineSearch?.value.trim()||"";
- if(amazonOnlineLink)amazonOnlineLink.href=query?"https://www.amazon.es/s?k="+encodeURIComponent(query):"https://www.amazon.es/";
+const onlineStoreSelect=$("onlineStoreSelect");
+const onlineBasketTools=$("onlineBasketTools");
+const onlineStoreSearch={
+ "Amazon":{domain:"amazon.es",url:q=>"https://www.amazon.es/s?k="+encodeURIComponent(q)},
+ "Mercadona":{domain:"mercadona.es"},"Carrefour":{domain:"carrefour.es"},
+ "DIA":{domain:"dia.es"},"Eroski":{domain:"eroski.es"},"Alcampo":{domain:"alcampo.es"},
+ "Gadis":{domain:"gadisline.com"},"Familia":{domain:"familiaonline.es"},
+ "Lidl":{domain:"lidl.es"},"ALDI":{domain:"aldi.es"},"Auchan":{domain:"auchan.pt"},
+ "Continente":{domain:"continente.pt"}
+};
+function onlineSearchUrl(store,product){
+ const config=onlineStoreSearch[store];if(!config)return "#";
+ return config.url?config.url(product):"https://www.google.com/search?q="+encodeURIComponent("site:"+config.domain+" "+product);
 }
-if(onlineSearch)onlineSearch.addEventListener("input",updateOnlineAmazonSearch);
-if(onlineSearch)onlineSearch.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();updateOnlineAmazonSearch();amazonOnlineLink?.click();}});
-$("onlineSearchBtn")?.addEventListener("click",()=>{if(!onlineSearch?.value.trim()){onlineSearch?.focus();return;}updateOnlineAmazonSearch();amazonOnlineLink?.click();});
+function renderOnlineBasket(){
+ if(!onlineBasketTools)return;
+ const pending=items.filter(item=>!item.done),store=onlineStoreSelect?.value||"Amazon";
+ onlineBasketTools.innerHTML="";
+ if(!pending.length){const p=document.createElement("p");p.className="helper-status";p.textContent="Añade productos pendientes a «Mi lista» para preparar la compra en "+store+".";onlineBasketTools.append(p);return;}
+ const heading=document.createElement("div");heading.className="online-basket-heading";
+ const title=document.createElement("strong");title.textContent=pending.length+" productos pendientes para "+store;
+ const copy=document.createElement("button");copy.type="button";copy.className="text-button";copy.textContent="Copiar productos";
+ copy.addEventListener("click",()=>copyOnlineList());
+ heading.append(title,copy);onlineBasketTools.append(heading);
+ const list=document.createElement("ul");list.className="online-product-list";
+ pending.forEach(item=>{
+  const li=document.createElement("li"),name=document.createElement("span");name.textContent=item.name;
+  const link=document.createElement("a");link.href=onlineSearchUrl(store,item.name);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Buscar en "+store+" ↗";
+  li.append(name,link);list.append(li);
+ });
+ onlineBasketTools.append(list);
+ const note=document.createElement("p");note.className="helper-status";note.textContent="En Amazon se abre la búsqueda directa. En las demás tiendas se abre una búsqueda web limitada al dominio de la tienda; comprueba el producto y la disponibilidad antes de añadirlo al carrito.";
+ onlineBasketTools.append(note);
+}
+function copyOnlineList(){
+ const pending=items.filter(item=>!item.done);
+ if(!pending.length)return;
+ const store=onlineStoreSelect?.value||"Amazon";
+ const content="Compra en "+store+"\n"+pending.map(item=>"• "+item.name).join("\n");
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(content).then(()=>{const button=$("copyOnlineListBtn");if(button){const old=button.textContent;button.textContent="Lista copiada";setTimeout(()=>button.textContent=old,1800);}}).catch(()=>{window.prompt("Copia tu lista:",content);});}
+ else window.prompt("Copia tu lista:",content);
+}
+onlineStoreSelect?.addEventListener("change",renderOnlineBasket);
+$("copyOnlineListBtn")?.addEventListener("click",copyOnlineList);
+
 
 $("aiBtn").addEventListener("click", async () => {
   const prompt = $("aiPrompt").value.trim();
