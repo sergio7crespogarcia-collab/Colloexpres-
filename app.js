@@ -42,6 +42,7 @@ function renderPriceResults(data){
  (data.stores||[]).forEach(store=>{
   const card=document.createElement("article");card.className="store-card";
   const title=document.createElement("div");title.className="store-name";title.textContent=store.name;
+  const location=document.createElement("div");location.className="store-meta";location.textContent=[store.address,typeof store.distance_km==="number"?"A "+store.distance_km+" km":"Distancia no verificada"].filter(Boolean).join(" · ");
   const total=document.createElement("div");total.className="store-price";total.textContent=store.priced_count===0?"Total no disponible":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(store.total);
   const meta=document.createElement("div");meta.className="store-meta";meta.textContent=store.priced_count+" de "+store.products.length+" productos con precio · "+store.missing_count+" sin precio";
   const list=document.createElement("ul");list.className="store-product-list";
@@ -52,9 +53,9 @@ function renderPriceResults(data){
    if(product.source_url){const a=document.createElement("a");a.href=product.source_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Fuente: "+(product.source_title||"ver precio");li.append(a);}
    if(product.notes){const note=document.createElement("small");note.textContent=product.notes;li.append(note);}list.append(li);
   });
-  card.append(title,total,meta,list);root.append(card);
+  card.append(title,location,total,meta,list);root.append(card);
  });
- $("savingCard").textContent="Código postal "+data.postalCode+" · Consulta: "+new Date(data.checkedAt).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})+". El total suma solo los precios encontrados.";
+ $("savingCard").textContent="Código postal "+data.postalCode+" · Radio: "+(data.radiusKm||20)+" km · Consulta: "+new Date(data.checkedAt).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})+". El total suma solo los precios encontrados.";
  const foot=document.querySelector(".result-foot");if(foot)foot.textContent=data.disclaimer||"Comprueba el precio y la disponibilidad en la tienda antes de comprar.";
 }
 async function compare(){
@@ -69,7 +70,7 @@ async function compare(){
  $("savingCard").textContent="Los productos sin precio verificable no se sumarán al total.";
  $("results").classList.remove("hidden");$("results").scrollIntoView({behavior:"smooth",block:"start"});
  try{
-  const response=await fetch("/api/compare-prices",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postalCode,products:pendingItems.map(x=>({name:x.name})),stores})});
+  const response=await fetch("/api/compare-prices",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postalCode,radiusKm,products:pendingItems.map(x=>({name:x.name})),stores})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo comparar la cesta.");renderPriceResults(data);
  }catch(error){$("storeResults").textContent=error.message;$("savingCard").textContent="No se han mostrado precios estimados ni inventados.";}
  finally{button.disabled=false;button.textContent=original;}
