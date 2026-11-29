@@ -1,4 +1,4 @@
-const CACHE="colloexpres-v60";
+const CACHE="colloexpres-v61";
 const CORE=["./","./index.html","./styles.css?v=27","./app.js?v=28","./manifest.webmanifest"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
