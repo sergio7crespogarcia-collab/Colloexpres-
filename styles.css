@@ -1051,3 +1051,21 @@ body{position:relative!important;isolation:isolate;background:#f4f6fa!important}
 body{isolation:isolate!important}
 .brand-wall{z-index:0!important;opacity:.20!important;background:transparent!important}
 .topbar,main,.bottom-nav,footer{position:relative!important;z-index:1!important}
+
+
+/* Pepa en móvil: formulario estable, campo ancho y botones sin comprimir */
+body > #pepaChat.pepa-write-mode{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+body > #pepaChat.pepa-write-mode #pepaMessages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+body > #pepaChat.pepa-write-mode #pepaForm{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto auto!important;gap:8px!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;background:#fff!important}
+body > #pepaChat.pepa-write-mode #pepaInput{grid-column:1/-1!important;grid-row:1!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:76px!important;max-height:24dvh!important;resize:vertical!important;box-sizing:border-box!important;font-size:17px!important;line-height:1.45!important;padding:13px!important}
+body > #pepaChat.pepa-write-mode #pepaForm button{min-width:0!important;width:100%!important;min-height:46px!important;padding:8px 5px!important;font-size:14px!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
+body > #pepaChat.pepa-write-mode #pepaSend{grid-column:1!important;grid-row:2!important}
+body > #pepaChat.pepa-write-mode #pepaSpeakReplyText{grid-column:2!important;grid-row:2!important}
+body > #pepaChat.pepa-write-mode #pepaSwitchVoice{grid-column:3!important;grid-row:2!important}
+body > #pepaChat.pepa-write-mode #pepaVoiceControls,body > #pepaChat.pepa-write-mode #pepaModeChoice{display:none!important}
+@media(max-width:600px){
+body > #pepaChat.pepa-write-mode .pepa-head{flex:0 0 auto!important;padding:calc(10px + env(safe-area-inset-top)) 14px 10px!important}
+body > #pepaChat.pepa-write-mode #pepaMessages{padding:14px!important}
+body > #pepaChat.pepa-write-mode #pepaInput{font-size:16px!important;min-height:68px!important}
+body > #pepaChat.pepa-write-mode #pepaForm button{font-size:13px!important;min-height:44px!important}
+}
