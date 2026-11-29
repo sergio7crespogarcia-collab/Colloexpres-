@@ -297,13 +297,13 @@ Máximo 35 productos. No incluyas precios. Si la petición no trata de compra, d
 
 function buildFreeMenu(prompt) {
   const days = [
-    {day:"Lunes",lunch:"Lentejas estofadas con verduras",dinner:"Tortilla de patata con ensalada"},
-    {day:"Martes",lunch:"Pollo al horno con patatas y zanahoria",dinner:"Crema de calabacín y tostadas con queso"},
-    {day:"Miércoles",lunch:"Arroz con verduras y huevo",dinner:"Merluza al horno con tomate"},
-    {day:"Jueves",lunch:"Pasta con tomate casero y atún",dinner:"Ensalada completa de garbanzos"},
-    {day:"Viernes",lunch:"Albóndigas con arroz",dinner:"Quesadillas de verduras y queso"},
-    {day:"Sábado",lunch:"Guiso de patatas con verduras y pollo",dinner:"Pizza casera de verduras"},
-    {day:"Domingo",lunch:"Macarrones gratinados y ensalada",dinner:"Sopa de verduras y tortilla francesa"}
+    {day:"Lunes",lunch:"Lentejas estofadas con verduras",lunch_kcal:420,dinner:"Tortilla de patata con ensalada",dinner_kcal:450},
+    {day:"Martes",lunch:"Pollo al horno con patatas y zanahoria",lunch_kcal:550,dinner:"Crema de calabacín y tostadas con queso",dinner_kcal:380},
+    {day:"Miércoles",lunch:"Arroz con verduras y huevo",lunch_kcal:480,dinner:"Merluza al horno con tomate",dinner_kcal:350},
+    {day:"Jueves",lunch:"Pasta con tomate casero y atún",lunch_kcal:520,dinner:"Ensalada completa de garbanzos",dinner_kcal:450},
+    {day:"Viernes",lunch:"Albóndigas con arroz",lunch_kcal:620,dinner:"Quesadillas de verduras y queso",dinner_kcal:480},
+    {day:"Sábado",lunch:"Guiso de patatas con verduras y pollo",lunch_kcal:550,dinner:"Pizza casera de verduras",dinner_kcal:500},
+    {day:"Domingo",lunch:"Macarrones gratinados y ensalada",lunch_kcal:650,dinner:"Sopa de verduras y tortilla francesa",dinner_kcal:400}
   ];
   const shopping_list = [
     {name:"Lentejas",quantity:"500 g"},{name:"Patatas",quantity:"2 kg"},{name:"Huevos",quantity:"12 unidades"},
@@ -316,8 +316,8 @@ function buildFreeMenu(prompt) {
     {name:"Caldo",quantity:"1 litro"}
   ];
   return {
-    summary:"Menú semanal básico gratuito preparado sin IA. Es una propuesta general: revisa cantidades, gustos y posibles alergias antes de usarla.",
-    days,
+    summary:"Menú semanal básico gratuito preparado sin IA. Las calorías son aproximadas por ración para comida y cena; pueden variar según cantidades, ingredientes y preparación. Revisa cantidades, gustos y posibles alergias antes de usarlo.",
+    days: days.map(day => ({...day,daily_kcal:day.lunch_kcal+day.dinner_kcal})),
     shopping_list,
     mode:"free_template"
   };
@@ -328,18 +328,19 @@ app.post("/api/generate-menu", async (req, res) => {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
     if (!prompt || prompt.length > 2000) return res.status(400).json({ error: "Describe el menú en un máximo de 2.000 caracteres." });
     if (!process.env.OPENAI_API_KEY) return res.json(buildFreeMenu(prompt));
-    const instructions = `Eres el planificador de comidas de COLLOEXPRES para hogares de España y Portugal.
-Crea un menú semanal de lunes a domingo con comida y cena. Adapta recetas, presupuesto, personas, alergias y preferencias indicadas por el usuario. Si faltan datos, propone platos sencillos, variados y económicos. No afirmes que un plato es apto para alergias si no puedes garantizarlo; indica que hay que revisar etiquetas y contaminación cruzada.
-Devuelve exclusivamente JSON con esta forma:
-{"summary":"resumen breve","days":[{"day":"Lunes","lunch":"plato","dinner":"plato"}],"shopping_list":[{"name":"producto","quantity":"cantidad aproximada"}]}
-Incluye siete días y una lista de compra consolidada. No incluyas precios ni marcas.`;
+    const instructions = [
+      "Eres el planificador de comidas de COLLOEXPRES para hogares de España y Portugal.",
+      "Crea un menú semanal de lunes a domingo con comida y cena. Adapta recetas, presupuesto, personas, alergias y preferencias indicadas por el usuario. Si faltan datos, propone platos sencillos, variados y económicos. No afirmes que un plato es apto para alergias si no puedes garantizarlo; indica que hay que revisar etiquetas y contaminación cruzada.",
+      "ESTIMACIÓN NUTRICIONAL OBLIGATORIA: para cada comida y cena incluye lunch_kcal y dinner_kcal, respectivamente, como número entero de kilocalorías aproximadas POR RACIÓN (por persona), calculadas según una ración razonable y los ingredientes descritos. No presentes la cifra como exacta ni como consejo médico. daily_kcal debe ser la suma de comida y cena por persona; el servidor la recalculará. No incluyas desayuno ni tentempiés en ese total.",
+      "Devuelve exclusivamente JSON con esta forma: {\"summary\":\"resumen breve que aclare que las calorías son estimadas por ración\",\"days\":[{\"day\":\"Lunes\",\"lunch\":\"plato\",\"lunch_kcal\":450,\"dinner\":\"plato\",\"dinner_kcal\":350,\"daily_kcal\":800}],\"shopping_list\":[{\"name\":\"producto\",\"quantity\":\"cantidad aproximada\"}]}. Incluye siete días y una lista de compra consolidada. No incluyas precios ni marcas."
+    ].join("\n");
     const upstream = await fetch(API_URL, {
       method: "POST",
-      headers: { "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+      headers: { "Authorization": "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL, instructions,
-        input: `Responde en formato JSON. Necesidades para el menú: ${prompt}`,
-        text: { format: { type: "json_object" } }, max_output_tokens: 2200
+        input: "Responde en formato JSON. Necesidades para el menú: " + prompt,
+        text: { format: { type: "json_object" } }, max_output_tokens: 2600
       })
     });
     const payload = await upstream.json();
@@ -348,18 +349,31 @@ Incluye siete días y una lista de compra consolidada. No incluyas precios ni ma
       if (/se quedó sin saldo|sin crédito|billing|insufficient_quota/i.test(message + " " + String(payload?.error?.code || ""))) return res.json(buildFreeMenu(prompt));
       return res.status(502).json({ error: message });
     }
-    const outputText = (payload.output || []).flatMap(part => part.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\\n");
+    const outputText = (payload.output || []).flatMap(part => part.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\n");
     if (!outputText) return res.status(502).json({ error: "La IA no devolvió un menú utilizable." });
     const parsed = JSON.parse(outputText);
-    const days = Array.isArray(parsed.days) ? parsed.days.slice(0, 7) : [];
+    const validKcal = value => Number.isInteger(value) && value >= 30 && value <= 2500 ? value : null;
+    const days = (Array.isArray(parsed.days) ? parsed.days.slice(0, 7) : []).map(day => {
+      const lunch_kcal = validKcal(day?.lunch_kcal);
+      const dinner_kcal = validKcal(day?.dinner_kcal);
+      return {
+        day: String(day?.day || "").slice(0, 30),
+        lunch: String(day?.lunch || "").slice(0, 180), lunch_kcal,
+        dinner: String(day?.dinner || "").slice(0, 180), dinner_kcal,
+        daily_kcal: lunch_kcal !== null && dinner_kcal !== null ? lunch_kcal + dinner_kcal : null
+      };
+    });
     const shopping_list = Array.isArray(parsed.shopping_list) ? parsed.shopping_list.slice(0, 60).filter(x => x && typeof x.name === "string" && x.name.trim()) : [];
-    return res.json({ summary: String(parsed.summary || "Menú semanal preparado."), days, shopping_list });
+    return res.json({
+      summary: String(parsed.summary || "Menú semanal preparado. Las calorías son estimaciones por ración."),
+      days, shopping_list,
+      nutrition_note: "Calorías aproximadas por persona y ración. El subtotal diario incluye únicamente comida y cena, no desayuno ni tentempiés."
+    });
   } catch (err) {
     console.error("Menu generation failed:", err.message);
     return res.status(500).json({ error: "No se pudo generar el menú. Inténtalo de nuevo." });
   }
-});
-
+}
 
 
 /* Pepa: asistente de COLLOEXPRES con acciones limitadas y confirmadas por el usuario */
