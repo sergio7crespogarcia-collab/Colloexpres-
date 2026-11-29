@@ -20,6 +20,7 @@ main{max-width:1120px;margin:auto;padding:0 24px}.hero{background:var(--green);c
 .day-card{background:white;border:1px solid var(--line);border-radius:12px;padding:13px}
 .day-card h4{font:700 13px Manrope;margin:0 0 8px}
 .day-card p{font-size:12px;line-height:1.45;margin:5px 0;color:#53635a}
+.day-card .day-calories{margin-top:9px;padding-top:7px;border-top:1px solid var(--line);font-weight:700;color:var(--green2)}
 .menu-results>ul{margin:0;padding:15px 15px 15px 32px;background:white;border-radius:12px;columns:2}
 .menu-results>ul li{font-size:12px;padding:3px 0;break-inside:avoid}
 .retailers-panel h3{font:700 17px Manrope;margin:0 0 5px}
