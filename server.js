@@ -71,7 +71,7 @@ app.post("/api/analyze-product", async (req, res) => {
   }
 });
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, app: "COLLOEXPRES" }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, app: "COLLOEXPRES", ai_configured: Boolean(process.env.OPENAI_API_KEY), model: MODEL }));
 
 const MODEL = process.env.OPENAI_MODEL || "gpt-4.1-mini";
 const API_URL = "https://api.openai.com/v1/responses";

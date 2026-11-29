@@ -109,6 +109,7 @@ $("menuBtn").addEventListener("click", async () => {
     const add=document.createElement("button");add.className="primary-btn";add.textContent="Añadir ingredientes a mi lista";
     add.addEventListener("click",()=>{(data.shopping_list||[]).forEach(product=>{const name=[product.quantity,product.name].filter(Boolean).join(" ");if(name)items.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name,done:false});});render();status.textContent="Ingredientes añadidos a Mi lista.";});
     output.append(add);output.classList.remove("hidden");status.textContent="Menú creado. Revísalo y ajusta cantidades según tu hogar.";
+    window.dispatchEvent(new CustomEvent("colloexpres:menu-created",{detail:{days:Array.isArray(data.days)?data.days:[]}}));
   }catch(error){status.textContent=error.message;}
   finally{button.disabled=false;}
 });
@@ -158,13 +159,13 @@ $("menuBtn").addEventListener("click", async () => {
   });
   book.append(frame);
   const controls=document.createElement("nav");controls.className="book-controls";controls.setAttribute("aria-label","Navegación de páginas");
-  controls.innerHTML='<button type="button" class="book-prev" aria-label="Página anterior">‹</button><button type="button" class="book-home" aria-label="Volver al menú principal">⌂ Inicio</button><span class="book-page-count">1 / 6</span><button type="button" class="book-next" aria-label="Página siguiente">›</button>';
+  controls.innerHTML='<button type="button" class="book-prev" aria-label="Página anterior">‹</button><button type="button" class="book-home" aria-label="Volver al menú principal">⌂ Inicio</button><span class="book-page-count">1 / '+pages.length+'</span><button type="button" class="book-next" aria-label="Página siguiente">›</button>';
   book.append(controls);main.replaceChildren(book);
   let current=0;
   function show(n){current=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>{p.classList.toggle("active-page",i===current);p.setAttribute("aria-hidden",i===current?"false":"true");});controls.querySelector(".book-page-count").textContent=(current+1)+" / "+pages.length;controls.querySelector(".book-prev").disabled=current===0;controls.querySelector(".book-next").disabled=current===pages.length-1;window.scrollTo({top:0,behavior:"smooth"});}
   // Enlaces directos para que cada tarjeta abra su página, también en Safari iPhone.
   const homeCards=home.querySelectorAll(".main-menu-card");
-  const destinations=[1,2,3,4,5,6];
+  const destinations=[1,2,3,4,6,5];
   homeCards.forEach((card,index)=>card.addEventListener("click",event=>{
     event.preventDefault();
     show(destinations[index] ?? 1);
@@ -195,6 +196,9 @@ $("menuBtn").addEventListener("click", async () => {
   frame.addEventListener("touchstart",event=>{x=event.changedTouches[0].clientX;y=event.changedTouches[0].clientY;},{passive:true});
   frame.addEventListener("touchend",event=>{const dx=event.changedTouches[0].clientX-x,dy=event.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)show(current+(dx<0?1:-1));},{passive:true});
   show(0);
+  // La comparación vive en su propia página: mostrarla tras generar los resultados.
+  const compareButton=document.getElementById("compareBtn");
+  if(compareButton)compareButton.addEventListener("click",()=>{if(items.length)show(3);});
   const photo=document.getElementById("productPhoto"),preview=document.getElementById("photoPreview"),brandResult=document.getElementById("brandResult");
   photo.addEventListener("change",async()=>{
     const file=photo.files&&photo.files[0];if(!file)return;
@@ -234,9 +238,13 @@ $("menuBtn").addEventListener("click", async () => {
   if(!panel||!results)return;
   const planner=document.createElement("section");
   planner.className="menu-planner";
-  planner.innerHTML='<h3>🗓️ Organiza tu semana</h3><p>Elige cuándo empieza tu menú y cuándo quieres que el móvil te recuerde hacer la compra.</p><div class="planner-fields"><label>Primer día del menú<input id="menuStartDate" type="date"></label><label>Día para hacer la compra<input id="shoppingReminderDate" type="date"></label><label>Hora del aviso<input id="shoppingReminderTime" type="time" value="10:00"></label></div><div class="planner-actions"><button type="button" class="primary-btn" id="calendarMenuBtn">Añadir menú al calendario</button><button type="button" class="secondary-btn" id="calendarShoppingBtn">Avisarme para hacer la compra</button></div><p class="helper-status" id="calendarStatus" aria-live="polite">Se abrirá un archivo de calendario para añadir los eventos al calendario del móvil.</p>';
+  planner.innerHTML='<h3>🗓️ Organiza tu semana</h3><p>Prepara eventos para tu calendario. Los avisos solo funcionarán después de importar el archivo y aceptar sus alertas en el móvil.</p><div class="planner-fields"><label>Primer día del menú<input id="menuStartDate" type="date"></label><label>Día para hacer la compra<input id="shoppingReminderDate" type="date"></label><label>Hora del aviso<input id="shoppingReminderTime" type="time" value="10:00"></label></div><div class="planner-actions"><button type="button" class="primary-btn" id="calendarMenuBtn">Añadir menú al calendario</button><button type="button" class="secondary-btn" id="calendarShoppingBtn">Avisarme para hacer la compra</button></div><p class="helper-status" id="calendarStatus" aria-live="polite">Se abrirá un archivo de calendario para añadir los eventos al calendario del móvil.</p>';
   const menuButton=document.getElementById("menuBtn");
-  menuButton.insertAdjacentElement("afterend",planner);
+  // El calendario y los recordatorios pertenecen a «Menú semanal»,
+  // no a «Hacer menú», donde se genera la propuesta de comidas.
+  const weeklyPage=document.querySelector('.book-page[data-page="2"]');
+  if(weeklyPage) weeklyPage.append(planner);
+  else menuButton.insertAdjacentElement("afterend",planner);
   const today=new Date();
   const dateValue=d=>{const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,10);};
   const start=new Date(today);start.setDate(start.getDate()+((1-start.getDay()+7)%7));
@@ -265,7 +273,7 @@ $("menuBtn").addEventListener("click", async () => {
     });
     if(!events.length){document.getElementById("calendarStatus").textContent="Este menú no contiene platos para añadir.";return;}
     downloadCalendar(events,"colloexpres-menu-semanal");
-    document.getElementById("calendarStatus").textContent="Archivo creado. Ábrelo en tu iPhone y elige añadir los eventos al calendario. Cada comida tendrá un aviso 30 minutos antes.";
+    document.getElementById("calendarStatus").textContent="Archivo creado. Ábrelo y añádelo al calendario del móvil. Cada comida y cena incluye una alerta 30 minutos antes, si tu calendario admite y tiene activadas las alertas.";
   });
   document.getElementById("calendarShoppingBtn").addEventListener("click",()=>{
     const date=document.getElementById("shoppingReminderDate").value,time=document.getElementById("shoppingReminderTime").value;
@@ -274,7 +282,7 @@ $("menuBtn").addEventListener("click", async () => {
     if(Number.isNaN(startAt.getTime()))return;
     const end=new Date(startAt);end.setMinutes(end.getMinutes()+30);
     downloadCalendar([{start:startAt,end,title:"Hacer la compra · COLLOEXPRES",description:"Revisa tu lista de la compra en COLLOEXPRES."}],"colloexpres-recordatorio-compra");
-    document.getElementById("calendarStatus").textContent="Recordatorio preparado. Abre el archivo y añádelo al calendario del móvil para recibir el aviso.";
+    document.getElementById("calendarStatus").textContent="Evento preparado. Abre el archivo y añádelo al calendario del móvil. La alerta dependerá de los ajustes de esa aplicación.";
   });
   window.addEventListener("colloexpres:menu-created",event=>{
     currentMenu=event.detail;
@@ -298,16 +306,7 @@ $("menuBtn").addEventListener("click", async () => {
     });
   });
   observer.observe(results,{childList:true,subtree:true});
-  const generate=document.getElementById("menuBtn");
-  generate.addEventListener("click",()=>{
-    const check=setInterval(()=>{
-      if(!results.classList.contains("hidden")&&results.querySelector(".day-card")){
-        currentMenu={days:[...results.querySelectorAll(".day-card")].map(card=>({day:card.querySelector("h4")?.textContent||"",lunch:card.querySelectorAll("p")[0]?.textContent.replace(/^Comida:\\s*/,"")||"",dinner:card.querySelectorAll("p")[1]?.textContent.replace(/^Cena:\\s*/,"")||""}))};
-        clearInterval(check);
-      }
-    },250);
-    setTimeout(()=>clearInterval(check),15000);
-  });
+
 })();
 
 
@@ -355,22 +354,22 @@ $("menuBtn").addEventListener("click", async () => {
   stopVoiceBtn.addEventListener("click",()=>{window.speechSynthesis?.cancel();stopListening();voiceStatus.textContent="He detenido la voz.";});
   function sendMessage(prompt){if(!prompt.trim())return;send.disabled=true;send.textContent="…";say(prompt,"user");say("Déjame ayudarte, cariño…");const pending=messages.lastElementChild;
     fetch("/api/pepa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:prompt,items:items.map(x=>({name:x.name,done:x.done})),page:document.querySelector(".book-page.active-page")?.dataset.page||"0",last_recipe:window.colloexpresLastRecipe||"",weekly_menu:[...document.querySelectorAll("#menuResults .day-card")].map(card=>({day:card.querySelector("h4")?.textContent||"",meals:[...card.querySelectorAll("p")].map(p=>p.textContent)}))})})
-      .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"No pude responder ahora.");const actionText=await handleAction(data);const answer=[data.reply,actionText].filter(Boolean).join(" ");pending.remove();say(answer);speakPepa(answer);})
+      .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"No pude responder ahora.");const actionText=await handleAction(data);const answer=[data.reply,actionText].filter(Boolean).join(" ");pending.remove();say(answer);if(interactionMode==="voice")speakPepa(answer);})
       .catch(error=>{pending.remove();say(error.message);})
       .finally(()=>{send.disabled=false;send.textContent="Enviar";input.focus();});
   }
-  const pages={"inicio":"inicio","portada":"inicio","hacer menú":"hacer-menu","menú":"hacer-menu","menú semanal":"hacer-menu","planificador":"hacer-menu","comparación":"supermercados","supermercados":"supermercados","cesta":"lista","lista":"lista","compra":"lista","cámara":"camera","folletos":"6","ofertas":"6"};
+  const pages={"inicio":"0","portada":"0","hacer menú":"1","menú":"1","menú semanal":"2","planificador":"2","comparación":"3","supermercados":"3","cesta":"4","lista":"4","compra":"4","cámara":"5","folletos":"6","ofertas":"6"};
   function say(text,who="bot"){const p=document.createElement("p");p.className="pepa-bubble "+(who==="user"?"pepa-user":"pepa-bot");p.textContent=text;messages.append(p);messages.scrollTop=messages.scrollHeight;}
   function goPage(destination){const bookPage=document.querySelector('.book-page[data-page="'+destination+'"]');if(bookPage){const n=Number(destination);document.querySelectorAll(".book-page").forEach((p,i)=>{p.classList.toggle("active-page",i===n);p.setAttribute("aria-hidden",i===n?"false":"true");});const count=document.querySelector(".book-page-count");if(count)count.textContent=(n+1)+" / "+document.querySelectorAll(".book-page").length;const prev=document.querySelector(".book-prev"),next=document.querySelector(".book-next");if(prev)prev.disabled=n===0;if(next)next.disabled=n===document.querySelectorAll(".book-page").length-1;return true;}const section=document.getElementById(String(destination));if(section){section.scrollIntoView({behavior:"smooth",block:"start"});return true;}return false;}
   function addProducts(products){let count=0;(products||[]).slice(0,35).forEach(item=>{const name=typeof item==="string"?item:[item.quantity,item.name,item.size].filter(Boolean).join(" ").trim();if(name){items.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name,done:false});count++;}});render();return count;}
   async function handleAction(data){
     const action=data.action||"none",params=data.parameters||{};
     if(action==="navigate"){const key=String(params.page||"").toLowerCase();const destination=pages[key];if(!destination)return "No reconozco esa sección. Puedo abrir hacer menú, menú semanal, supermercados, cesta o cámara.";if(!goPage(destination))return "No encuentro esa sección en esta versión de la app.";return "Te he abierto "+key+".";}
-    if(action==="add_items"){const count=addProducts(params.items||[]);goPage("lista");return count?"He añadido "+count+" productos a tu cesta.":"No recibí productos para añadir.";}
-    if(action==="generate_menu"){const prompt=String(params.prompt||"");if(!prompt)return "Dime para cuántas personas y qué preferencias tienes.";goPage("hacer-menu");const field=document.getElementById("menuPrompt");if(field)field.value=prompt;const btn=document.getElementById("menuBtn");if(btn)btn.click();return "Estoy preparando tu menú. Lo verás en la sección Hacer menú.";}
+    if(action==="add_items"){const count=addProducts(params.items||[]);goPage("4");return count?"He añadido "+count+" productos a tu cesta.":"No recibí productos para añadir.";}
+    if(action==="generate_menu"){const prompt=String(params.prompt||"");if(!prompt)return "Dime para cuántas personas y qué preferencias tienes.";goPage("1");const field=document.getElementById("menuPrompt");if(field)field.value=prompt;const btn=document.getElementById("menuBtn");if(btn)btn.click();return "Estoy preparando tu menú. Lo verás en la sección Hacer menú.";}
     if(action==="show_youtube"){const query=String(params.query||"");if(!query)return "Dime qué receta quieres ver.";window.colloexpresLastRecipe=query;const url="https://www.youtube.com/results?search_query="+encodeURIComponent(query+" receta paso a paso");window.open(url,"_blank","noopener");return "Te abrí YouTube con recetas de "+query+". Si te gusta, di: Pepa, me gusta esta receta, y prepararé sus ingredientes para tu cesta.";}
     if(action==="amazon_search"){const query=String(params.query||items.filter(x=>!x.done).map(x=>x.name).join(" ")).trim();if(!query)return "La cesta está vacía. Primero preparemos la lista de productos.";const url="https://www.amazon.es/s?k="+encodeURIComponent(query);window.open(url,"_blank","noopener");return "He abierto Amazon España con la búsqueda de tu lista. Revisa cada producto y añádelo tú a la cesta de Amazon; no puedo incorporarlo automáticamente a tu cuenta.";}
-    if(action==="show_list"){goPage("lista");return "Aquí tienes tu cesta. Tienes "+items.length+" productos.";}
+    if(action==="show_list"){goPage("4");return "Aquí tienes tu cesta. Tienes "+items.length+" productos.";}
     if(action==="none")return "";
     return "Puedo ayudarte con menús, listas, recetas de YouTube y las secciones de la app.";
   }
