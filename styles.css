@@ -1279,3 +1279,10 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .book-page:not([data-page="0"]){background:#fff!important}
 .book-page:not([data-page="0"])::before{content:none!important;display:none!important}
 #supermercados.retailers-panel{background:#fff!important}
+
+
+/* Logotipos de las tiendas también en la portada */
+.home-menu .home-retailer-watermark{position:absolute!important;inset:0!important;z-index:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(70px,1fr))!important;gap:8px!important;padding:16px!important;opacity:.18!important;pointer-events:none!important}
+.home-menu .home-retailer-watermark img{display:block!important;width:min(66px,72%)!important;height:58px!important;object-fit:contain!important;opacity:1!important;filter:none!important}
+.home-menu>*:not(.home-retailer-watermark){position:relative;z-index:1}
+@media(max-width:520px){.home-menu .home-retailer-watermark{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(64px,1fr))!important;gap:6px!important;padding:10px!important}.home-menu .home-retailer-watermark img{width:min(54px,72%)!important;height:48px!important}}
