@@ -315,9 +315,28 @@ function buildFreeMenu(prompt) {
     {name:"Lechuga",quantity:"2 unidades"},{name:"Tomates",quantity:"6 unidades"},{name:"Verduras variadas",quantity:"1 kg"},
     {name:"Caldo",quantity:"1 litro"}
   ];
+  // El modo de respaldo también cambia la combinación de platos en cada generación.
+  const mealPool = days.flatMap(day => [
+    { meal: day.lunch, kcal: day.lunch_kcal, type: "lunch" },
+    { meal: day.dinner, kcal: day.dinner_kcal, type: "dinner" }
+  ]);
+  for (let i = mealPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [mealPool[i], mealPool[j]] = [mealPool[j], mealPool[i]];
+  }
+  const variedDays = days.map((day, index) => {
+    const lunch = mealPool[index * 2];
+    const dinner = mealPool[index * 2 + 1];
+    return {
+      day: day.day,
+      lunch: lunch.meal, lunch_kcal: lunch.kcal,
+      dinner: dinner.meal, dinner_kcal: dinner.kcal,
+      daily_kcal: lunch.kcal + dinner.kcal
+    };
+  });
   return {
-    summary:"Menú semanal básico gratuito preparado sin IA. Las calorías son aproximadas por ración para comida y cena; pueden variar según cantidades, ingredientes y preparación. Revisa cantidades, gustos y posibles alergias antes de usarlo.",
-    days: days.map(day => ({...day,daily_kcal:day.lunch_kcal+day.dinner_kcal})),
+    summary:"Menú semanal de respaldo con combinaciones variadas. Las calorías son aproximadas por ración para comida y cena; pueden variar según cantidades, ingredientes y preparación. Revisa cantidades, gustos y posibles alergias antes de usarlo.",
+    days: variedDays,
     shopping_list,
     mode:"free_template"
   };
@@ -328,8 +347,19 @@ app.post("/api/generate-menu", async (req, res) => {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
     if (!prompt || prompt.length > 2000) return res.status(400).json({ error: "Describe el menú en un máximo de 2.000 caracteres." });
     if (!process.env.OPENAI_API_KEY) return res.json(buildFreeMenu(prompt));
+    const varietyStyles = [
+      "Prioriza cocina mediterránea y platos caseros tradicionales, con recetas de temporada.",
+      "Da protagonismo a verduras, legumbres y pescado, con preparaciones sencillas.",
+      "Combina recetas españolas y portuguesas con algunas ideas internacionales fáciles.",
+      "Prioriza variedad de técnicas: horno, plancha, guisos, salteados, ensaladas y platos de cuchara.",
+      "Propón una semana creativa y económica, aprovechando ingredientes comunes sin repetir platos."
+    ];
+    const varietyStyle = varietyStyles[Math.floor(Math.random() * varietyStyles.length)];
+    const variationId = Math.random().toString(36).slice(2, 10);
     const instructions = [
       "Eres el planificador de comidas de COLLOEXPRES para hogares de España y Portugal.",
+      "VARIEDAD OBLIGATORIA: no reutilices una plantilla fija ni repitas siempre el mismo menú. Cada solicitud debe producir una semana realmente distinta. Cambia los platos concretos, las proteínas principales, las guarniciones, las verduras y las técnicas de cocción. No repitas ningún plato dentro de la misma semana ni uses combinaciones genéricas idénticas. Si el usuario no exige lo contrario, evita que comida y cena sean del mismo ingrediente principal.",
+      "Enfoque culinario para esta generación: " + varietyStyle + " Código de variación: " + variationId + ".",
       "Crea un menú semanal de lunes a domingo con comida y cena. Adapta recetas, presupuesto, personas, alergias y preferencias indicadas por el usuario. Si faltan datos, propone platos sencillos, variados y económicos. No afirmes que un plato es apto para alergias si no puedes garantizarlo; indica que hay que revisar etiquetas y contaminación cruzada.",
       "ESTIMACIÓN NUTRICIONAL OBLIGATORIA: para cada comida y cena incluye lunch_kcal y dinner_kcal, respectivamente, como número entero de kilocalorías aproximadas POR RACIÓN (por persona), calculadas según una ración razonable y los ingredientes descritos. No presentes la cifra como exacta ni como consejo médico. daily_kcal debe ser la suma de comida y cena por persona; el servidor la recalculará. No incluyas desayuno ni tentempiés en ese total.",
       "Devuelve exclusivamente JSON con esta forma: {\"summary\":\"resumen breve que aclare que las calorías son estimadas por ración\",\"days\":[{\"day\":\"Lunes\",\"lunch\":\"plato\",\"lunch_kcal\":450,\"dinner\":\"plato\",\"dinner_kcal\":350,\"daily_kcal\":800}],\"shopping_list\":[{\"name\":\"producto\",\"quantity\":\"cantidad aproximada\"}]}. Incluye siete días y una lista de compra consolidada. No incluyas precios ni marcas."
