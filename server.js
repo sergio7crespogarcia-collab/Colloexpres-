@@ -98,7 +98,7 @@ app.post("/api/compare-prices", async (req, res) => {
         const status=["found","not_found","uncertain"].includes(row.status)?row.status:"uncertain";
         const validSource=typeof row.source_url==="string"&&/^https:\/\//i.test(row.source_url);
         const price=typeof row.price==="number"&&Number.isFinite(row.price)&&row.price>=0&&status==="found"&&validSource?Math.round(row.price*100)/100:null;
-        return {requested_product:String(row.requested_product||"").slice(0,160),matched_product:String(row.matched_product||"").slice(0,180),price,currency:"EUR",unit:String(row.unit||"").slice(0,100),status:price===null?(status==="found"?"uncertain":status):"found",offer:Boolean(row.offer),source_url:price===null?"":String(row.source_url).slice(0,1000),source_title:String(row.source_title||"").slice(0,180),notes:String(row.notes||"").slice(0,300)};
+        return {requested_product:String(row.requested_product||"").slice(0,160),matched_product:String(row.matched_product||"").slice(0,180),price,currency:"EUR",unit:String(row.unit||"").slice(0,100),status:price===null?(status==="found"?"uncertain":status):"found",offer:Boolean(row.offer),source_url:price===null?"":String(row.source_url).slice(0,1000),source_title:String(row.source_title||"").slice(0,180),published_at:String(row.published_at||"").slice(0,80),notes:String(row.notes||"").slice(0,300)};
       });
       const priced=rows.filter(x=>x.price!==null);
       return {name:String(store.name||"Supermercado").slice(0,80),products:rows,total:Math.round(priced.reduce((sum,x)=>sum+x.price,0)*100)/100,priced_count:priced.length,missing_count:rows.length-priced.length};
