@@ -1144,3 +1144,23 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
   overscroll-behavior-y:contain!important;
   touch-action:pan-y!important;
 }
+
+
+/* Pepa visual: estados reales de actividad en modo bolita */
+.pepa-voice-face .pepa-avatar{position:relative;transition:transform .25s ease,box-shadow .25s ease}
+.pepa-voice-face .pepa-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pepa-voice-mode[data-pepa-state="listening"] .pepa-voice-face .pepa-avatar{animation:pepa-listen-pulse 1.35s ease-in-out infinite;box-shadow:0 0 0 9px #d9f36a66,0 8px 28px #123b3230}
+.pepa-voice-mode[data-pepa-state="thinking"] .pepa-voice-face .pepa-avatar{animation:pepa-think-pulse 1.8s ease-in-out infinite;box-shadow:0 0 0 8px #75a9df55,0 8px 28px #123b3230}
+.pepa-voice-mode[data-pepa-state="working"] .pepa-voice-face .pepa-avatar{animation:pepa-work-pulse .85s ease-in-out infinite alternate;box-shadow:0 0 0 10px #f0c66b66,0 8px 28px #123b3230}
+.pepa-voice-mode[data-pepa-state="done"] .pepa-voice-face .pepa-avatar{box-shadow:0 0 0 9px #8ed6a766,0 8px 28px #123b3230}
+.pepa-voice-mode[data-pepa-state="error"] .pepa-voice-face .pepa-avatar{box-shadow:0 0 0 9px #e99a9a77,0 8px 28px #123b3230}
+.pepa-activity{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;max-width:330px;min-height:42px;padding:10px 14px;border-radius:15px;background:#fff;color:#29473a;font-size:13px;line-height:1.4;box-shadow:0 4px 16px #123b3210}
+.pepa-activity-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#7a9c83}
+.pepa-voice-mode[data-pepa-state="listening"] .pepa-activity-dot{background:#4c9b47;box-shadow:0 0 0 4px #4c9b4722}
+.pepa-voice-mode[data-pepa-state="thinking"] .pepa-activity-dot,.pepa-voice-mode[data-pepa-state="working"] .pepa-activity-dot{background:#d69b2c;animation:pepa-dot-blink .8s ease-in-out infinite alternate}
+.pepa-activity a{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border-radius:999px;background:#17633d;color:#fff;text-decoration:none;font-weight:800}
+@keyframes pepa-listen-pulse{50%{transform:scale(1.035)}}
+@keyframes pepa-think-pulse{50%{transform:scale(.975) rotate(-2deg)}}
+@keyframes pepa-work-pulse{to{transform:scale(1.045)}}
+@keyframes pepa-dot-blink{to{opacity:.35;transform:scale(.75)}}
+@media(prefers-reduced-motion:reduce){.pepa-voice-face .pepa-avatar,.pepa-activity-dot{animation:none!important}}
