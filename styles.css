@@ -1134,3 +1134,13 @@ body > #pepaChat.pepa-write-mode #pepaInput{
 body > #pepaChat.pepa-voice-mode #pepaForm,
 body > #pepaChat.pepa-voice-mode #pepaModeChoice{display:none!important}
 body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
+
+
+/* Desplazamiento vertical de cada pantalla en móvil y Safari iPhone */
+.book-page.active-page{
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+}
