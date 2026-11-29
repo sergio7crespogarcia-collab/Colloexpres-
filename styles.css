@@ -1208,3 +1208,26 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .pepa-panel{display:block!important;position:fixed!important;right:12px!important;bottom:12px!important;width:min(310px,calc(100vw - 24px));height:auto!important;pointer-events:none!important}
 .pepa-panel .pepa-launcher,.pepa-chat,.home-pepa{display:none!important}
 .pepa-panel::after{content:"Pepa está temporalmente desactivada. Actualización pendiente.";display:block;padding:12px 15px;border:1px solid #e4c77a;border-radius:14px;background:#fff7df;color:#654b16;box-shadow:0 5px 18px #123b3220;font:700 13px/1.45 'DM Sans',sans-serif;text-align:center}
+
+
+/* Zona de supermercados: mantener identidad verde y mostrar marcas */
+#supermercados.retailers-panel{background:linear-gradient(145deg,#e2f4d8 0%,#c9eabd 55%,#b5dfa5 100%)!important;border:2px solid #8fc783!important;box-shadow:0 8px 24px #245b3218!important;color:#174b35!important}
+#supermercados .postal-code-panel{background:#f1f9eb!important;border-color:#a9d39b!important}
+#supermercados .retailer-logo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0}
+#supermercados .retailer-logo-card{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 7px;border:2px solid #b9d9ae;border-radius:15px;background:#fff!important;color:#214b35!important;box-shadow:0 3px 10px #245b3210;cursor:pointer;text-align:center}
+#supermercados .retailer-logo-card:has(input:checked){border-color:#147a43;background:#f0ffeb!important;box-shadow:0 0 0 2px #147a4320}
+#supermercados .retailer-logo-card input{width:18px;height:18px;accent-color:#16834a}
+#supermercados .retailer-logo{display:inline-flex;min-height:30px;align-items:center;justify-content:center;font-weight:900;font-size:19px;letter-spacing:-.6px;line-height:1}
+#supermercados .retailer-logo-card small{font-size:10px;color:#607967}
+.retailer-dia .retailer-logo{color:#e31d2b;border:3px solid #e31d2b;border-radius:50%;width:34px;height:34px;font-size:13px}
+.retailer-eroski .retailer-logo{color:#e21d2b;font-style:italic}
+.retailer-gadis .retailer-logo{color:#176c3a;letter-spacing:1px}
+.retailer-familia .retailer-logo{color:#2767a7}
+.retailer-mercadona .retailer-logo{color:#16864b;font-size:17px}
+.retailer-carrefour .retailer-logo{color:#0756a5}
+.retailer-alcampo .retailer-logo{color:#e32b45}
+.retailer-lidl .retailer-logo{color:#0756a5;background:#ffdf00;border:2px solid #0756a5;padding:6px 9px;border-radius:5px}
+.retailer-aldi .retailer-logo{color:#0756a5;border:2px solid #0756a5;padding:5px 9px;border-radius:5px}
+.retailer-continente .retailer-logo{color:#df2434}
+.retailer-auchan .retailer-logo{color:#d52236}
+@media(min-width:520px){#supermercados .retailer-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
