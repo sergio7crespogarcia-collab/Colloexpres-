@@ -65,6 +65,7 @@ async function compare(){
  if(!/^\d{5}$/.test(postalCode)){setPostalCodeStatus("Introduce un código postal español de 5 cifras antes de comparar.");$("postalCodeInput")?.focus();return;}
  const selected=[...document.querySelectorAll('input[name="retailer"]:checked')].map(x=>x.value);
  const stores=selected.length?selected:["DIA","Gadis","Familia","Eroski","Mercadona","Carrefour","Lidl","Aldi","Alcampo"];
+ const radiusKm=Number($("searchRadius")?.value)||20;
  const button=$("compareBtn"),original=button.textContent;button.disabled=true;button.textContent="Pepa está buscando precios…";
  $("storeResults").innerHTML='<p class="helper-status">Buscando precios publicados en Internet. Puede tardar un poco…</p>';
  $("savingCard").textContent="Los productos sin precio verificable no se sumarán al total.";
