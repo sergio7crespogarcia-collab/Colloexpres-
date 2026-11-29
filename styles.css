@@ -1290,3 +1290,18 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .online-store-link{font:inherit;text-align:left;cursor:pointer;width:100%;appearance:none}.online-store-link:hover,.online-store-link:focus-visible{outline:2px solid #315f8a;outline-offset:2px;transform:translateY(-1px)}.online-store-link b{font-size:12px;font-weight:800;letter-spacing:0}
 
 #compras-online{display:block!important;position:relative;isolation:isolate;scroll-margin-top:22px}#compras-online .online-store-grid{position:relative;z-index:2}#compras-online .online-store-link{position:relative;z-index:3}
+
+
+/* Recetas Thermomix: buscador independiente */
+.thermomix-panel{margin:16px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fbfcf8}
+.thermomix-intro{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.thermomix-icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:#eaf3e7;font-size:28px}
+.thermomix-intro h3{margin:0 0 5px;color:var(--green);font:800 18px Manrope,sans-serif}
+.thermomix-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.thermomix-panel>label{display:block;margin:14px 0 8px;font-size:13px;font-weight:800}
+.thermomix-panel .input-row{display:flex;gap:8px;flex-wrap:wrap}
+.thermomix-panel input{flex:1;min-width:150px;padding:12px;border:1px solid #dce5db;border-radius:10px;background:#fff;font:inherit}
+.thermomix-search-results{display:grid;gap:9px;margin-top:14px}
+.thermomix-search-results a,.thermomix-source-links a{display:block;padding:13px;border:1px solid #dce5db;border-radius:10px;background:#fff;color:var(--green2);font-size:13px;font-weight:800;text-decoration:none}
+.thermomix-source-links{display:grid;gap:9px;margin-top:16px}
+@media(max-width:520px){.thermomix-panel .input-row{flex-direction:column}.thermomix-panel .input-row button{width:100%}}
