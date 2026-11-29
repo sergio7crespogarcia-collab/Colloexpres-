@@ -352,7 +352,64 @@ $("menuBtn").addEventListener("click", async () => {
   speakReplyBtn.addEventListener("click",()=>speakPepa(lastPepaReply,true));
   if(speakReplyTextBtn)speakReplyTextBtn.addEventListener("click",()=>speakPepa(lastPepaReply,true));
   writeMode.addEventListener("click",()=>chooseMode("write"));voiceMode.addEventListener("click",()=>chooseMode("voice"));switchVoice.addEventListener("click",()=>chooseMode("voice"));switchWrite.addEventListener("click",()=>{stopListening();window.speechSynthesis?.cancel();chooseMode("write");});
-  listenBtn.addEventListener("click",()=>{if(!SpeechRecognition){voiceStatus.textContent="Tu navegador no admite dictado por voz. Elige Escribir.";return;}stopListening();recognition=new SpeechRecognition();recognition.lang="es-ES";recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{listenBtn.disabled=true;listenBtn.textContent="👂 Te escucho…";setPepaActivity("listening","Te escucho, cariño. Habla ahora.");voiceStatus.textContent="Te escucho, cariño. Habla ahora.";};recognition.onresult=e=>{const heard=e.results[0][0].transcript;voiceStatus.textContent="He entendido: "+heard;sendMessage(heard);};recognition.onerror=e=>{voiceStatus.textContent=e.error==="not-allowed"?"Necesitas permitir el micrófono en tu navegador.":"No he podido escucharte. Inténtalo otra vez.";stopListening();};recognition.onend=()=>{listenBtn.disabled=false;listenBtn.textContent="🎙️ Toca para hablar";};try{recognition.start();}catch(_){voiceStatus.textContent="No se pudo iniciar el micrófono. Vuelve a intentarlo.";}}); 
+  listenBtn.addEventListener("click",()=>{
+    if(!SpeechRecognition){voiceStatus.textContent="Este navegador no ofrece reconocimiento de voz. Puedes usar Escribir.";return;}
+    stopListening();
+    recognition=new SpeechRecognition();
+    recognition.lang="es-ES";
+    recognition.interimResults=true;
+    recognition.maxAlternatives=3;
+    let finalTranscript="";
+    let sent=false;
+    recognition.onstart=()=>{
+      listenBtn.disabled=true;
+      listenBtn.textContent="👂 Te escucho…";
+      setPepaActivity("listening","Te escucho. Puedes hablar con naturalidad.");
+      voiceStatus.textContent="Te escucho…";
+    };
+    recognition.onresult=event=>{
+      let interim="";
+      for(let i=0;i<event.results.length;i++){
+        const result=event.results[i];
+        const phrase=result[0]&&result[0].transcript?result[0].transcript:"";
+        if(result.isFinal)finalTranscript+=phrase+" ";
+        else interim+=phrase;
+      }
+      const confirmed=finalTranscript.trim();
+      if(confirmed&&!sent){
+        sent=true;
+        voiceStatus.textContent="He entendido: "+confirmed;
+        sendMessage(confirmed);
+        return;
+      }
+      if(interim)voiceStatus.textContent="Te estoy entendiendo: "+interim;
+      else if(confirmed)voiceStatus.textContent="He entendido: "+confirmed;
+    };
+    recognition.onerror=event=>{
+      const messages={
+        "not-allowed":"Permite el acceso al micrófono en los ajustes del navegador.",
+        "no-speech":"No he detectado voz. Acerca un poco el móvil y vuelve a hablar.",
+        "audio-capture":"No encuentro el micrófono. Comprueba que esté disponible.",
+        "network":"El reconocimiento de voz necesita conexión. Comprueba Internet.",
+        "aborted":"Se ha detenido la escucha."
+      };
+      voiceStatus.textContent=messages[event.error]||"No he podido reconocer la voz ("+event.error+"). Inténtalo otra vez o escribe.";
+      setPepaActivity("error",voiceStatus.textContent);
+    };
+    recognition.onend=()=>{
+      listenBtn.disabled=false;
+      listenBtn.textContent="🎙️ Toca para hablar";
+      if(!sent&&interactionMode==="voice"&&finalTranscript.trim()){
+        sent=true;
+        sendMessage(finalTranscript.trim());
+      }else if(!sent&&interactionMode==="voice"){
+        voiceStatus.textContent="No he recibido una frase completa. Toca el micrófono y prueba otra vez.";
+        setPepaActivity("error","No he recibido una frase completa.");
+      }
+    };
+    try{recognition.start();}
+    catch(_){voiceStatus.textContent="No se pudo iniciar el micrófono. Espera un momento y vuelve a tocar.";}
+  }); 
   stopVoiceBtn.addEventListener("click",()=>{window.speechSynthesis?.cancel();stopListening();voiceStatus.textContent="He detenido la voz.";});
   function sendMessage(prompt){if(!prompt.trim())return;setPepaActivity("thinking","He recibido tu petición. Estoy pensando qué hacer.");send.disabled=true;send.textContent="…";say(prompt,"user");say("Déjame ayudarte, cariño…");const pending=messages.lastElementChild;
     fetch("/api/pepa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:prompt,items:items.map(x=>({name:x.name,done:x.done})),page:document.querySelector(".book-page.active-page")?.dataset.page||"0",last_recipe:window.colloexpresLastRecipe||"",weekly_menu:[...document.querySelectorAll("#menuResults .day-card")].map(card=>({day:card.querySelector("h4")?.textContent||"",meals:[...card.querySelectorAll("p")].map(p=>p.textContent)}))})})
