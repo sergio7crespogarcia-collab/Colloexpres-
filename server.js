@@ -101,11 +101,37 @@ app.post("/api/compare-prices", async (req, res) => {
       if (first < 0 || last <= first) throw new Error("La respuesta no contiene un objeto JSON.");
       parsed = JSON.parse(cleaned.slice(first, last + 1));
     } catch (parseError) {
-      console.error("Price comparison response parse error:", JSON.stringify({message:parseError.message,outputLength:outputText.length,outputPreview:outputText.slice(0,500)}));
-      return res.status(502).json({error:"La búsqueda web respondió, pero no pude interpretar los resultados. Vuelve a intentarlo."});
+      console.error("Price comparison response parse error; attempting JSON repair:", JSON.stringify({message:parseError.message,outputLength:outputText.length,outputPreview:outputText.slice(0,500)}));
+      // Web search output cannot use strict JSON mode in the same request.
+      // A second, search-free Responses call repairs the structure without inventing missing facts.
+      try {
+        const repair = await fetch(API_URL, {
+          method:"POST",
+          headers:{"Authorization":"Bearer " + process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
+          body:JSON.stringify({
+            model:MODEL,
+            instructions:"Eres un reparador de JSON. Convierte el contenido recibido en un único objeto JSON válido con la clave stores y su array. Conserva solo datos presentes en el texto: no inventes precios, marcas, fechas, fuentes, tiendas ni productos. Si un dato falta o está roto, usa null, cadena vacía o array vacío según corresponda. Cada tienda debe tener name y products; cada producto requested_product, matched_product, brand, price, unit, status, price_scope, published_at, offer, source_url, source_title y notes. status solo found, not_found o uncertain. Devuelve exclusivamente el objeto JSON.",
+            input:"Repara este resultado de búsqueda y devuelve JSON válido. No añadas datos: "+outputText.slice(0,90000),
+            text:{format:{type:"json_object"}},
+            max_output_tokens:10000
+          })
+        });
+        const repairPayload=await repair.json();
+        if(!repair.ok) throw new Error(repairPayload?.error?.message||"Falló la reparación del JSON.");
+        const repairedText=(repairPayload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
+        parsed=JSON.parse(repairedText);
+      } catch (repairError) {
+        console.error("Price comparison JSON repair failed:", repairError.message);
+        return res.status(502).json({error:"La búsqueda encontró información, pero el formato de respuesta llegó incompleto. No se han mostrado precios dudosos. Inténtalo de nuevo."});
+      }
     }
     const normalizedStores=(Array.isArray(parsed.stores)?parsed.stores:[]).slice(0,12).map(store=>{
-      const rows=(Array.isArray(store.products)?store.products:[]).slice(0,30).map(row=>{
+      const rawRows=(Array.isArray(store.products)?store.products:[]).slice(0,30);
+      const normalizeProductName=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const rows=products.map(requested=>{
+        const wanted=normalizeProductName(requested.name);
+        const row=rawRows.find(candidate=>normalizeProductName(candidate.requested_product)===wanted);
+        if(!row) return {requested_product:requested.name,matched_product:"",brand:"",price:null,currency:"EUR",unit:"",status:"not_found",price_scope:"online_reference",offer:false,source_url:"",source_title:"",published_at:"",notes:"No se encontró un precio verificable para este producto en esta cadena."};
         const status=["found","not_found","uncertain"].includes(row.status)?row.status:"uncertain";
         const validSource=typeof row.source_url==="string"&&/^https:\/\//i.test(row.source_url);
         const price=typeof row.price==="number"&&Number.isFinite(row.price)&&row.price>=0&&status==="found"&&validSource?Math.round(row.price*100)/100:null;
