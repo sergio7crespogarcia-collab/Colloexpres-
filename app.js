@@ -339,15 +339,33 @@ $("menuBtn").addEventListener("click", async () => {
     const synth=window.speechSynthesis;
     try{synth.cancel();synth.resume();}catch(_){}
     const utterance=new SpeechSynthesisUtterance(lastPepaReply);
-    utterance.lang="es-ES";utterance.rate=0.9;utterance.pitch=1;
-    const voices=synth.getVoices();
-    const spanish=voices.filter(v=>/^es([_-]|$)/i.test(v.lang));
-    utterance.voice=spanish.find(v=>/españa|spain|peninsular/i.test(v.name+" "+v.lang))||spanish[0]||null;
+    utterance.lang="es-ES";
+    utterance.rate=1;
+    utterance.pitch=1;
+    const chooseSpanishVoice=()=>{
+      const voices=synth.getVoices();
+      const spanish=voices.filter(v=>/^es([_-]|$)/i.test(v.lang));
+      return spanish.find(v=>/españa|spain|peninsular/i.test(v.name+" "+v.lang))||spanish[0]||null;
+    };
+    utterance.voice=chooseSpanishVoice();
     utterance.onstart=()=>{voiceStatus.textContent="Pepa te está hablando…";};
     utterance.onend=()=>{voiceStatus.textContent="Pepa terminó de hablar. Puedes volver a escucharla.";};
-    utterance.onerror=(event)=>{voiceStatus.textContent="El iPhone no pudo reproducir la voz ("+(event.error||"error de audio")+"). Comprueba el volumen y vuelve a tocar Escuchar a Pepa.";};
+    utterance.onerror=(event)=>{
+      const reason=event.error||"error de audio";
+      voiceStatus.textContent="Chrome no pudo reproducir la voz ("+reason+"). Comprueba el volumen y vuelve a tocar Escuchar a Pepa.";
+      setPepaActivity("error",voiceStatus.textContent);
+    };
     voiceStatus.textContent="Preparando la voz de Pepa…";
-    try{synth.speak(utterance);synth.resume();}catch(error){voiceStatus.textContent="No se pudo iniciar el audio: "+error.message;}
+    try{
+      synth.cancel();
+      synth.resume();
+      if(!utterance.voice){
+        const refreshVoice=()=>{if(!utterance.voice)utterance.voice=chooseSpanishVoice();};
+        synth.addEventListener?.("voiceschanged",refreshVoice,{once:true});
+      }
+      synth.speak(utterance);
+      synth.resume();
+    }catch(error){voiceStatus.textContent="No se pudo iniciar el audio: "+error.message;}
   }
   speakReplyBtn.addEventListener("click",()=>speakPepa(lastPepaReply,true));
   if(speakReplyTextBtn)speakReplyTextBtn.addEventListener("click",()=>speakPepa(lastPepaReply,true));
