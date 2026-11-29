@@ -35,36 +35,47 @@ function render(){
     li.append(check,name,remove);list.append(li);
   });
 }
-function compare(){
-  const pendingItems=items.filter(item=>!item.done);
-  if(!pendingItems.length){
-    $("productInput").focus();
-    $("savingCard").textContent="Añade productos pendientes a tu cesta para preparar la comparación.";
-    $("results").classList.remove("hidden");
-    $("results").scrollIntoView({behavior:"smooth",block:"start"});
-    return;
-  }
-  const selected=[...document.querySelectorAll('input[name="retailer"]:checked')].map(x=>x.value);
-  const stores=selected.length?selected:["DIA","Eroski","Gadis","Familia","Mercadona","Carrefour","Alcampo","Lidl","Aldi","Continente (PT)","Auchan (PT)"];
-  $("storeResults").innerHTML="";
-  stores.forEach(store=>{
-    const card=document.createElement("article");card.className="store-card";
-    const title=document.createElement("div");title.className="store-name";title.textContent=store;
-    const status=document.createElement("div");status.className="store-price pending-price";status.textContent="Precios por consultar";
-    const note=document.createElement("div");note.className="store-meta";note.textContent="Consulta cada producto en "+store+". COLLOEXPRES no dispone aún de precios verificados en tiempo real.";
-    const list=document.createElement("ul");list.className="store-product-list";
-    pendingItems.forEach(item=>{
-      const li=document.createElement("li");
-      const name=document.createElement("span");name.textContent=item.name;
-      const link=document.createElement("a");link.href="https://www.google.com/search?q="+encodeURIComponent(store+" "+item.name+" precio");link.target="_blank";link.rel="noopener noreferrer";link.textContent="Buscar precio ↗";
-      li.append(name,link);list.append(li);
-    });
-    card.append(title,status,note,list);$("storeResults").append(card);
+function getSavedPostalCode(){try{return localStorage.getItem("colloexpres-postal-code")||"";}catch(_){return "";}}
+function setPostalCodeStatus(message){const el=$("postalCodeStatus");if(el)el.textContent=message;}
+function renderPriceResults(data){
+ const root=$("storeResults");root.innerHTML="";
+ (data.stores||[]).forEach(store=>{
+  const card=document.createElement("article");card.className="store-card";
+  const title=document.createElement("div");title.className="store-name";title.textContent=store.name;
+  const total=document.createElement("div");total.className="store-price";total.textContent=store.priced_count===0?"Total no disponible":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(store.total);
+  const meta=document.createElement("div");meta.className="store-meta";meta.textContent=store.priced_count+" de "+store.products.length+" productos con precio · "+store.missing_count+" sin precio";
+  const list=document.createElement("ul");list.className="store-product-list";
+  (store.products||[]).forEach(product=>{
+   const li=document.createElement("li"),info=document.createElement("span");
+   info.textContent=product.requested_product+": "+(product.price===null?"Precio no localizado":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(product.price))+(product.unit?" · "+product.unit:"")+(product.offer?" · Oferta":"");
+   li.append(info);
+   if(product.source_url){const a=document.createElement("a");a.href=product.source_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Fuente: "+(product.source_title||"ver precio");li.append(a);}
+   if(product.notes){const note=document.createElement("small");note.textContent=product.notes;li.append(note);}list.append(li);
   });
-  $("savingCard").textContent="Tu cesta tiene "+pendingItems.length+" productos pendientes y "+stores.length+" supermercados seleccionados. Abre las búsquedas para consultar los precios publicados por cada tienda; el ahorro no se calcula porque todavía no hay conexión de precios verificados.";
-  $("results").classList.remove("hidden");
-  $("results").scrollIntoView({behavior:"smooth",block:"start"});
+  card.append(title,total,meta,list);root.append(card);
+ });
+ $("savingCard").textContent="Código postal "+data.postalCode+" · Consulta: "+new Date(data.checkedAt).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})+". El total suma solo los precios encontrados.";
+ const foot=document.querySelector(".result-foot");if(foot)foot.textContent=data.disclaimer||"Comprueba el precio y la disponibilidad en la tienda antes de comprar.";
 }
+async function compare(){
+ const pendingItems=items.filter(item=>!item.done);
+ if(!pendingItems.length){$("savingCard").textContent="Añade productos pendientes a tu cesta para comparar.";$("results").classList.remove("hidden");return;}
+ const postalCode=$("postalCodeInput")?.value.trim()||getSavedPostalCode();
+ if(!/^\d{5}$/.test(postalCode)){setPostalCodeStatus("Introduce un código postal español de 5 cifras antes de comparar.");$("postalCodeInput")?.focus();return;}
+ const selected=[...document.querySelectorAll('input[name="retailer"]:checked')].map(x=>x.value);
+ const stores=selected.length?selected:["DIA","Gadis","Familia","Eroski","Mercadona","Carrefour","Lidl","Aldi","Alcampo"];
+ const button=$("compareBtn"),original=button.textContent;button.disabled=true;button.textContent="Pepa está buscando precios…";
+ $("storeResults").innerHTML='<p class="helper-status">Buscando precios publicados en Internet. Puede tardar un poco…</p>';
+ $("savingCard").textContent="Los productos sin precio verificable no se sumarán al total.";
+ $("results").classList.remove("hidden");$("results").scrollIntoView({behavior:"smooth",block:"start"});
+ try{
+  const response=await fetch("/api/compare-prices",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postalCode,products:pendingItems.map(x=>({name:x.name})),stores})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo comparar la cesta.");renderPriceResults(data);
+ }catch(error){$("storeResults").textContent=error.message;$("savingCard").textContent="No se han mostrado precios estimados ni inventados.";}
+ finally{button.disabled=false;button.textContent=original;}
+}
+const postalInput=$("postalCodeInput");
+if(postalInput){postalInput.value=getSavedPostalCode();$("savePostalCodeBtn").addEventListener("click",()=>{const value=postalInput.value.trim();if(!/^\d{5}$/.test(value)){setPostalCodeStatus("Escribe un código postal español válido de 5 cifras.");postalInput.focus();return;}try{localStorage.setItem("colloexpres-postal-code",value);}catch(_){}setPostalCodeStatus("Código postal "+value+" guardado en este dispositivo.");});}
 $("addBtn").addEventListener("click",()=>addItem($("productInput").value));
 $("productInput").addEventListener("keydown",e=>{if(e.key==="Enter")addItem($("productInput").value);});
 document.querySelectorAll("[data-item]").forEach(b=>b.addEventListener("click",()=>addItem(b.dataset.item)));
