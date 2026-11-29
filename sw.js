@@ -14,7 +14,7 @@ self.addEventListener("fetch",event=>{
  const request=event.request;
  if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin)return;
  const url=new URL(request.url);
- const isCore=url.pathname.endsWith("/")||/\\.(html|css|js|webmanifest)$/.test(url.pathname);
+ const isCore=url.pathname.endsWith("/")||/\.(html|css|js|webmanifest)$/.test(url.pathname);
  if(!isCore)return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
