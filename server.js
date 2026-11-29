@@ -90,7 +90,7 @@ app.post("/api/compare-prices", async (req, res) => {
       body:JSON.stringify({model:MODEL,tools:[{type:"web_search",search_context_size:"high",user_location:{type:"approximate",country:"ES",timezone:"Europe/Madrid"}}],tool_choice:"required",input:prompt,text:{format:{type:"json_object"}},max_output_tokens:7000})
     });
     const payload=await upstream.json();
-    if(!upstream.ok)return res.status(502).json({error:friendlyAIError(payload,"No se pudo completar la búsqueda web. Comprueba el acceso de la API a la búsqueda web.")});
+    if(!upstream.ok){ console.error("Price comparison OpenAI error:", JSON.stringify({status:upstream.status,code:payload?.error?.code||null,type:payload?.error?.type||null,message:payload?.error?.message||"No error message returned"})); return res.status(502).json({error:friendlyAIError(payload,"No se pudo completar la búsqueda web. Comprueba el acceso de la API a la búsqueda web.")}); }
     const outputText=(payload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
     if(!outputText)return res.status(502).json({error:"La búsqueda no devolvió resultados estructurados."});
     const parsed=JSON.parse(outputText);
