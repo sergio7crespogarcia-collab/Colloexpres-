@@ -1199,3 +1199,6 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .menu-protein-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .menu-protein-options label{display:flex;align-items:center;gap:7px;padding:9px;background:#fff;border:1px solid #e1e9df;border-radius:9px;font-size:13px}
 .allergy-warning{margin:0;padding:11px;border-radius:9px;background:#fff5e8;color:#704313;font-size:12px;line-height:1.5}
+
+.day-replace-btn{display:block;width:100%;margin-top:9px;padding:12px 14px;border:1px solid #9ab99e;border-radius:10px;background:#f0f7ec;color:#075b31;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+.day-replace-btn:disabled{opacity:.6;cursor:wait}
