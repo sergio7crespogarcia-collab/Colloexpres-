@@ -114,6 +114,14 @@ app.post("/api/compare-prices", async (req, res) => {
       const priced=rows.filter(x=>x.price!==null);
       return {name:String(store.name||"Supermercado").slice(0,80),address:String(store.address||"").slice(0,220),distance_km:typeof store.distance_km==="number"&&Number.isFinite(store.distance_km)&&store.distance_km>=0&&store.distance_km<=radiusKm?Math.round(store.distance_km*10)/10:null,products:rows,total:Math.round(priced.reduce((sum,x)=>sum+x.price,0)*100)/100,priced_count:priced.length,missing_count:rows.length-priced.length};
     });
+    const normalizeStoreName = value => String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    for (const requestedStore of stores) {
+      const key = normalizeStoreName(requestedStore);
+      if (!normalizedStores.some(store => normalizeStoreName(store.name).includes(key) || key.includes(normalizeStoreName(store.name)))) {
+        const missingProducts = products.map(product => ({requested_product:product.name,matched_product:"",price:null,currency:"EUR",unit:"",status:"not_found",offer:false,source_url:"",source_title:"",published_at:"",notes:"La búsqueda no devolvió una fuente verificable para esta cadena."}));
+        normalizedStores.push({name:requestedStore,address:"",distance_km:null,products:missingProducts,total:0,priced_count:0,missing_count:missingProducts.length});
+      }
+    }
     return res.json({postalCode,radiusKm,checkedAt,stores:normalizedStores,disclaimer:"El precio puede variar según la tienda. Los precios mostrados proceden de las fuentes enlazadas y pueden cambiar por disponibilidad o condiciones de compra; comprueba la fuente antes de comprar. Las distancias son orientativas cuando se han podido verificar."});
   }catch(err){console.error("Price comparison failed:",err.message);return res.status(500).json({error:"No se pudo comparar la cesta. Inténtalo de nuevo."});}
 });
