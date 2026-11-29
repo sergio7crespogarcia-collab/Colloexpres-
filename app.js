@@ -124,7 +124,7 @@ $("menuBtn").addEventListener("click", async () => {
       const save=document.createElement("button");save.type="button";save.className="primary-btn day-save-btn";save.textContent="Guardar cambios";
       const cancel=document.createElement("button");cancel.type="button";cancel.className="text-button day-cancel-btn";cancel.textContent="Cancelar";
       editor.append(lunchLabel,lunchInput,dinnerLabel,dinnerInput,save,cancel);
-      edit.addEventListener("click",()=>{lunchInput.value=lunch.textContent.replace(/^Comida:\\s*/,"");dinnerInput.value=dinner.textContent.replace(/^Cena:\\s*/,"");editor.classList.remove("hidden");edit.classList.add("hidden");});
+      edit.addEventListener("click",()=>{lunchInput.value=lunch.textContent.replace(/^Comida:\s*/,"");dinnerInput.value=dinner.textContent.replace(/^Cena:\s*/,"");editor.classList.remove("hidden");edit.classList.add("hidden");});
       save.addEventListener("click",()=>{lunch.textContent="Comida: "+(lunchInput.value.trim()||"Por definir");dinner.textContent="Cena: "+(dinnerInput.value.trim()||"Por definir");editor.classList.add("hidden");edit.classList.remove("hidden");});
       cancel.addEventListener("click",()=>{editor.classList.add("hidden");edit.classList.remove("hidden");});
       card.append(h,lunch,dinner,edit,editor);output.append(card);
@@ -161,7 +161,7 @@ $("menuBtn").addEventListener("click", async () => {
   retailerCompareButton.addEventListener("click",()=>{compare();});
   retailers.append(retailerCompareButton);
   const list=workspace.querySelector(".list-area");
-  const compare=workspace.querySelector(".compare-row");
+  const compareRow=workspace.querySelector(".compare-row");
   const results=document.getElementById("results");
   const page=(title,subtitle)=>{const el=document.createElement("section");el.className="book-page";el.innerHTML='<header class="book-page-heading"><span class="book-kicker">COLLOEXPRES</span><h2>'+title+'</h2><p>'+subtitle+'</p></header>';return el;};
   const weekly=page("Menú semanal","Planifica comidas y cenas para toda la semana.");
@@ -174,7 +174,7 @@ $("menuBtn").addEventListener("click", async () => {
   cameraPage.insertAdjacentHTML("beforeend",'<section class="camera-panel" id="cameraPanel"><div class="camera-intro"><span class="camera-emoji">📸🍎</span><div><h3>Foto del producto</h3><p>Saca una foto y COLLOEXPRES lo analizará automáticamente.</p></div></div><label class="camera-pick" for="productPhoto">📷 HACER FOTO DEL PRODUCTO</label><input id="productPhoto" type="file" accept="image/*" capture="environment" class="camera-input"><img id="photoPreview" class="photo-preview hidden" alt="Foto del producto"><div id="brandResult" class="camera-result" aria-live="polite">Haz una foto para empezar. No necesitas escribir nada.</div><p class="safety-note">La foto solo permite revisar señales visibles. No detecta bacterias ni puede garantizar que un alimento sea seguro. Si hay dudas, no lo consumas.</p></section>');
   menuPage.append(menu);
   weekly.append(ai);
-  basket.append(add,list,compare);
+  basket.append(add,list,compareRow);
   comparePage.append(retailers,results);
   if(hero)hero.remove();
   workspace.remove();
