@@ -164,7 +164,28 @@ $("menuBtn").addEventListener("click", async () => {
         updateDailyCalories();editor.classList.add("hidden");edit.classList.remove("hidden");
       });
       cancel.addEventListener("click",()=>{editor.classList.add("hidden");edit.classList.remove("hidden");});
-      card.append(h,lunch,dinner,daily,edit,editor);output.append(card);
+      const replaceDay=document.createElement("button");replaceDay.type="button";replaceDay.className="day-replace-btn";replaceDay.textContent="🔄 Proponer otro menú para este día";
+      replaceDay.addEventListener("click",async()=>{
+        const original=replaceDay.textContent;replaceDay.disabled=true;replaceDay.textContent="Preparando otra propuesta…";
+        try{
+          const avoid=(data.days||[]).flatMap((d,i)=>i===index?[]:[d.lunch,d.dinner]).filter(Boolean);
+          const replacementPrompt=prompt+"\\n\\nIMPORTANTE: necesito una alternativa NUEVA para "+(day.day||"este día")+". Propón platos distintos de los actuales: "+JSON.stringify([day.lunch,day.dinner])+". Evita también repetir, si es posible, estos platos del resto de la semana: "+JSON.stringify(avoid)+". Devuelve una semana con alternativas variadas; usaré únicamente los platos del día "+(day.day||"solicitado")+". Respeta todas las alergias, intolerancias y preferencias anteriores.";
+          const response=await fetch("/api/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:replacementPrompt})});
+          const replacementData=await response.json();if(!response.ok)throw new Error(replacementData.error||"No se pudo proponer otro menú.");
+          const candidate=(replacementData.days||[]).find(d=>d.day===day.day)||(replacementData.days||[])[index];
+          if(!candidate||!candidate.lunch||!candidate.dinner)throw new Error("No se recibió una alternativa completa para este día.");
+          if(candidate.lunch===day.lunch&&candidate.dinner===day.dinner)throw new Error("La propuesta ha salido igual. Pulsa de nuevo para pedir otra diferente.");
+          day.lunch=candidate.lunch;day.lunch_kcal=candidate.lunch_kcal;
+          day.dinner=candidate.dinner;day.dinner_kcal=candidate.dinner_kcal;
+          lunch.textContent="Comida: "+day.lunch+calorieText(day.lunch_kcal);
+          dinner.textContent="Cena: "+day.dinner+calorieText(day.dinner_kcal);
+          updateDailyCalories();
+          status.textContent="Nueva propuesta para "+(day.day||"este día")+". Revisa los platos y sus ingredientes antes de añadirlos a la compra.";
+          window.dispatchEvent(new CustomEvent("colloexpres:menu-created",{detail:{days:Array.isArray(data.days)?data.days:[]}}));
+        }catch(error){status.textContent=error.message;}
+        finally{replaceDay.disabled=false;replaceDay.textContent=original;}
+      });
+      card.append(h,lunch,dinner,daily,edit,replaceDay,editor);output.append(card);
     });
     const listTitle=document.createElement("h4");listTitle.textContent="Lista de ingredientes";output.append(listTitle);
     const ul=document.createElement("ul");
