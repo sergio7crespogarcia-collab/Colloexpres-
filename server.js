@@ -71,6 +71,42 @@ app.post("/api/analyze-product", async (req, res) => {
   }
 });
 
+
+
+app.post("/api/compare-prices", async (req, res) => {
+  try {
+    const postalCode = typeof req.body?.postalCode === "string" ? req.body.postalCode.trim() : "";
+    const products = Array.isArray(req.body?.products) ? req.body.products.slice(0, 30).map(p => ({name:String(p?.name || "").trim().slice(0,160)})).filter(p => p.name) : [];
+    const stores = Array.isArray(req.body?.stores) ? req.body.stores.slice(0, 12).map(s => String(s).trim()).filter(Boolean) : [];
+    if (!/^\d{5}$/.test(postalCode)) return res.status(400).json({error:"Introduce un código postal español de 5 cifras."});
+    if (!products.length) return res.status(400).json({error:"Tu cesta no tiene productos pendientes."});
+    if (!stores.length) return res.status(400).json({error:"Selecciona al menos un supermercado."});
+    if (!process.env.OPENAI_API_KEY) return res.status(503).json({error:"Falta configurar OPENAI_API_KEY en Render."});
+    const checkedAt = new Date().toISOString();
+    const prompt = "Busca en Internet precios publicados AHORA para esta cesta en España. Código postal: " + postalCode + ". Supermercados: " + stores.join(", ") + ". Productos: " + JSON.stringify(products) + ". Para cada combinación busca una página pública del supermercado o fuente fiable con precio vigente y formato. Devuelve SOLO JSON: {\"stores\":[{\"name\":\"supermercado\",\"products\":[{\"requested_product\":\"producto solicitado\",\"matched_product\":\"producto localizado o vacío\",\"price\":1.23,\"unit\":\"formato publicado\",\"status\":\"found|not_found|uncertain\",\"offer\":false,\"source_url\":\"URL específica del precio\",\"source_title\":\"título\",\"notes\":\"coincidencia, zona o disponibilidad\"}]}]}. Nunca inventes ni estimes precios. Si no hay precio explícito y vigente usa price:null y status:not_found. Si no se confirma vigencia usa status:uncertain y price:null. No confundas tamaños, marcas o cantidades. source_url debe ser la página específica, nunca una búsqueda genérica. Incluye todos los productos y tiendas solicitados.";
+    const upstream = await fetch(API_URL, {
+      method:"POST",headers:{"Authorization":"Bearer " + process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({model:MODEL,tools:[{type:"web_search",search_context_size:"high",user_location:{type:"approximate",country:"ES",city:"Vigo",region:"Galicia",timezone:"Europe/Madrid"}}],tool_choice:"required",input:prompt,text:{format:{type:"json_object"}},max_output_tokens:7000})
+    });
+    const payload=await upstream.json();
+    if(!upstream.ok)return res.status(502).json({error:friendlyAIError(payload,"No se pudo completar la búsqueda web. Comprueba el acceso de la API a la búsqueda web.")});
+    const outputText=(payload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
+    if(!outputText)return res.status(502).json({error:"La búsqueda no devolvió resultados estructurados."});
+    const parsed=JSON.parse(outputText);
+    const normalizedStores=(Array.isArray(parsed.stores)?parsed.stores:[]).slice(0,12).map(store=>{
+      const rows=(Array.isArray(store.products)?store.products:[]).slice(0,30).map(row=>{
+        const status=["found","not_found","uncertain"].includes(row.status)?row.status:"uncertain";
+        const validSource=typeof row.source_url==="string"&&/^https:\/\//i.test(row.source_url);
+        const price=typeof row.price==="number"&&Number.isFinite(row.price)&&row.price>=0&&status==="found"&&validSource?Math.round(row.price*100)/100:null;
+        return {requested_product:String(row.requested_product||"").slice(0,160),matched_product:String(row.matched_product||"").slice(0,180),price,currency:"EUR",unit:String(row.unit||"").slice(0,100),status:price===null?(status==="found"?"uncertain":status):"found",offer:Boolean(row.offer),source_url:price===null?"":String(row.source_url).slice(0,1000),source_title:String(row.source_title||"").slice(0,180),notes:String(row.notes||"").slice(0,300)};
+      });
+      const priced=rows.filter(x=>x.price!==null);
+      return {name:String(store.name||"Supermercado").slice(0,80),products:rows,total:Math.round(priced.reduce((sum,x)=>sum+x.price,0)*100)/100,priced_count:priced.length,missing_count:rows.length-priced.length};
+    });
+    return res.json({postalCode,checkedAt,stores:normalizedStores,disclaimer:"Precios localizados en páginas públicas durante esta búsqueda. Pueden variar por tienda, disponibilidad, cuenta o condiciones de entrega; comprueba la fuente antes de comprar."});
+  }catch(err){console.error("Price comparison failed:",err.message);return res.status(500).json({error:"No se pudo comparar la cesta. Inténtalo de nuevo."});}
+});
+
 app.get("/api/health", (_req, res) => res.json({ ok: true, app: "COLLOEXPRES", ai_configured: Boolean(process.env.OPENAI_API_KEY), model: MODEL }));
 
 const MODEL = process.env.OPENAI_MODEL || "gpt-4.1-mini";
