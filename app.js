@@ -239,7 +239,11 @@ $("menuBtn").addEventListener("click", async () => {
   planner.className="menu-planner";
   planner.innerHTML='<h3>🗓️ Organiza tu semana</h3><p>Elige cuándo empieza tu menú y cuándo quieres que el móvil te recuerde hacer la compra.</p><div class="planner-fields"><label>Primer día del menú<input id="menuStartDate" type="date"></label><label>Día para hacer la compra<input id="shoppingReminderDate" type="date"></label><label>Hora del aviso<input id="shoppingReminderTime" type="time" value="10:00"></label></div><div class="planner-actions"><button type="button" class="primary-btn" id="calendarMenuBtn">Añadir menú al calendario</button><button type="button" class="secondary-btn" id="calendarShoppingBtn">Avisarme para hacer la compra</button></div><p class="helper-status" id="calendarStatus" aria-live="polite">Se abrirá un archivo de calendario para añadir los eventos al calendario del móvil.</p>';
   const menuButton=document.getElementById("menuBtn");
-  menuButton.insertAdjacentElement("afterend",planner);
+  // El calendario y los recordatorios pertenecen a «Menú semanal»,
+  // no a «Hacer menú», donde se genera la propuesta de comidas.
+  const weeklyPage=document.querySelector('.book-page[data-page="2"]');
+  if(weeklyPage) weeklyPage.append(planner);
+  else menuButton.insertAdjacentElement("afterend",planner);
   const today=new Date();
   const dateValue=d=>{const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,10);};
   const start=new Date(today);start.setDate(start.getDate()+((1-start.getDay()+7)%7));
@@ -358,7 +362,7 @@ $("menuBtn").addEventListener("click", async () => {
   stopVoiceBtn.addEventListener("click",()=>{window.speechSynthesis?.cancel();stopListening();voiceStatus.textContent="He detenido la voz.";});
   function sendMessage(prompt){if(!prompt.trim())return;send.disabled=true;send.textContent="…";say(prompt,"user");say("Déjame ayudarte, cariño…");const pending=messages.lastElementChild;
     fetch("/api/pepa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:prompt,items:items.map(x=>({name:x.name,done:x.done})),page:document.querySelector(".book-page.active-page")?.dataset.page||"0",last_recipe:window.colloexpresLastRecipe||"",weekly_menu:[...document.querySelectorAll("#menuResults .day-card")].map(card=>({day:card.querySelector("h4")?.textContent||"",meals:[...card.querySelectorAll("p")].map(p=>p.textContent)}))})})
-      .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"No pude responder ahora.");const actionText=await handleAction(data);const answer=[data.reply,actionText].filter(Boolean).join(" ");pending.remove();say(answer);speakPepa(answer);})
+      .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"No pude responder ahora.");const actionText=await handleAction(data);const answer=[data.reply,actionText].filter(Boolean).join(" ");pending.remove();say(answer);if(interactionMode==="voice")speakPepa(answer);})
       .catch(error=>{pending.remove();say(error.message);})
       .finally(()=>{send.disabled=false;send.textContent="Enviar";input.focus();});
   }
