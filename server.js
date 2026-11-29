@@ -93,7 +93,17 @@ app.post("/api/compare-prices", async (req, res) => {
     if(!upstream.ok){ console.error("Price comparison OpenAI error:", JSON.stringify({status:upstream.status,code:payload?.error?.code||null,type:payload?.error?.type||null,message:payload?.error?.message||"No error message returned"})); return res.status(502).json({error:friendlyAIError(payload,"No se pudo completar la búsqueda web. Comprueba el acceso de la API a la búsqueda web.")}); }
     const outputText=(payload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
     if(!outputText)return res.status(502).json({error:"La búsqueda no devolvió resultados estructurados."});
-    const parsed=JSON.parse(outputText);
+    let parsed;
+    try {
+      const cleaned = outputText.trim().replace(/^```(?:json)?\\s*/i, "").replace(/\\s*```$/, "");
+      const first = cleaned.indexOf("{");
+      const last = cleaned.lastIndexOf("}");
+      if (first < 0 || last <= first) throw new Error("La respuesta no contiene un objeto JSON.");
+      parsed = JSON.parse(cleaned.slice(first, last + 1));
+    } catch (parseError) {
+      console.error("Price comparison response parse error:", JSON.stringify({message:parseError.message,outputLength:outputText.length,outputPreview:outputText.slice(0,500)}));
+      return res.status(502).json({error:"La búsqueda web respondió, pero no pude interpretar los resultados. Vuelve a intentarlo."});
+    }
     const normalizedStores=(Array.isArray(parsed.stores)?parsed.stores:[]).slice(0,12).map(store=>{
       const rows=(Array.isArray(store.products)?store.products:[]).slice(0,30).map(row=>{
         const status=["found","not_found","uncertain"].includes(row.status)?row.status:"uncertain";
