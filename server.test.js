@@ -73,3 +73,34 @@ test("product analysis rejects unsupported image types", async () => {
   });
   assert.equal(response.status, 400);
 });
+
+
+test("price comparison rejects malformed Spanish postal codes", async () => {
+  const response = await fetch(`${baseUrl}/api/compare-prices`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ postalCode: "3690", products: [{ name: "leche" }], stores: ["Gadis"] })
+  });
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /código postal/i);
+});
+
+test("price comparison rejects an empty basket", async () => {
+  const response = await fetch(`${baseUrl}/api/compare-prices`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ postalCode: "36900", products: [], stores: ["Gadis"] })
+  });
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /cesta/i);
+});
+
+test("price comparison reports missing API key for a valid request", async () => {
+  const response = await fetch(`${baseUrl}/api/compare-prices`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ postalCode: "36900", products: [{ name: "leche" }], stores: ["Gadis"] })
+  });
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /OPENAI_API_KEY/);
+});
