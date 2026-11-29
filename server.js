@@ -324,11 +324,10 @@ function buildFreeMenu(prompt) {
     if (preferred.length && !preferred.some(tag => recipe.tags.includes(tag)) && !recipe.tags.includes("vegano") && !recipe.tags.includes("vegetariano")) return false;
     return true;
   });
-  if (hasRestrictions && filtered.length < 14) return null;
-  const pool = filtered.length >= 14 ? filtered : recipes;
-  const shuffled = [...pool];
+  if (hasRestrictions && filtered.length < 4) return null;
+  const shuffled = [...(filtered.length ? filtered : recipes)];
   for (let i=shuffled.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; }
-  const selected = shuffled.slice(0,14);
+  const selected = Array.from({length:14},(_,i)=>shuffled[i % shuffled.length]);
   const days = Array.from({length:7},(_,i)=>{
     const lunch=selected[i*2], dinner=selected[i*2+1];
     return {day:["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"][i],
