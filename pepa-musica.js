@@ -38,8 +38,10 @@
   `;
 
   const main = document.querySelector('main');
+  const homeMenu = main && main.querySelector('.home-menu');
   const hero = main && main.querySelector('.hero');
-  if (hero) hero.insertAdjacentElement('afterend', panel);
+  if (homeMenu) homeMenu.insertAdjacentElement('afterend', panel);
+  else if (hero) hero.insertAdjacentElement('afterend', panel);
   else if (main) main.prepend(panel);
   else document.body.appendChild(panel);
 
