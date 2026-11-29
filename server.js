@@ -444,11 +444,20 @@ app.post("/api/pepa", async (req, res) => {
       : topic === "shopping"
       ? "REGLA DE TEMA: petición exclusivamente de compra/lista/cesta. No introduzcas música ni menús salvo petición expresa. Acciones permitidas: add_items, show_list, amazon_search, navigate, none."
       : "Responde solo a la petición actual; no cambies de tema ni propongas música o menús sin que te lo pidan.";
-    const upstream = await fetch(API_URL, {method:"POST",headers:{"Authorization":`Bearer ${process.env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,instructions:instructions+"\\n\\n"+topicRules+"\\n\\nLa respuesta debe ser un objeto json válido.",input:"Responde en formato json. Contexto pertinente: "+JSON.stringify(scopedContext),max_output_tokens:700})});
+    const upstream = await fetch(API_URL, {method:"POST",headers:{"Authorization":`Bearer ${process.env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,instructions:instructions+"\n\n"+topicRules+"\n\nDevuelve únicamente un objeto JSON válido.",input:"Responde en formato JSON. Contexto pertinente: "+JSON.stringify(scopedContext),text:{format:{type:"json_object"}},max_output_tokens:900})});
     const payload = await upstream.json();
     if (!upstream.ok) return res.status(502).json({error:friendlyAIError(payload,"Pepa no pudo conectarse con la IA.")});
     const outputText=(payload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
-    const parsed=JSON.parse(outputText||"{}");
+    if (!outputText) {
+      const detail=(payload.output||[]).flatMap(part=>part.content||[]).find(part=>part.type==="refusal");
+      return res.status(502).json({error:detail?.refusal||"Pepa no recibió una respuesta válida del servicio de IA. Inténtalo de nuevo."});
+    }
+    let parsed;
+    try { parsed=JSON.parse(outputText); }
+    catch(parseError) {
+      console.error("Pepa returned invalid JSON:", outputText.slice(0,500));
+      return res.status(502).json({error:"Pepa recibió una respuesta incompleta. Vuelve a intentarlo."});
+    }
     const allowedByTopic = {menu:["generate_menu","navigate","none"],music:["open_spotify","none"],shopping:["add_items","show_list","amazon_search","navigate","none"],general:["navigate","add_items","generate_menu","show_youtube","open_spotify","show_list","amazon_search","none"]};
     const allowed = allowedByTopic[topic] || allowedByTopic.general;
     return res.json({reply:String(parsed.reply||"Estoy aquí para ayudarte."),action:allowed.includes(parsed.action)?parsed.action:"none",parameters:parsed.parameters&&typeof parsed.parameters==="object"?parsed.parameters:{}});
