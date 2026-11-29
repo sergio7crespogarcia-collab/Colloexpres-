@@ -51,7 +51,8 @@ function renderPriceResults(data){
   const list=document.createElement("ul");list.className="store-product-list";
   (store.products||[]).forEach(product=>{
    const li=document.createElement("li"),info=document.createElement("span");
-   info.textContent=product.requested_product+": "+(product.price===null?"Precio no localizado":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(product.price))+(product.unit?" · "+product.unit:"")+(product.offer?" · Oferta":"")+(product.price!==null&&product.price_scope==="online_reference"?" · Precio online de referencia; no confirmado en tienda local":"")+(product.published_at?" · Publicado/actualizado: "+product.published_at:" · Fecha de publicación no indicada");
+   const brandLabel=product.brand?"Marca: "+product.brand:"Marca no identificada";
+   info.textContent=product.requested_product+" · "+brandLabel+": "+(product.price===null?"Precio no localizado":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(product.price))+(product.unit?" · "+product.unit:"")+(product.offer?" · Oferta":"")+(product.price!==null&&product.price_scope==="online_reference"?" · Precio online de referencia; no confirmado en tienda local":"")+(product.published_at?" · Publicado/actualizado: "+product.published_at:" · Fecha de publicación no indicada");
    li.append(info);
    if(product.source_url){const a=document.createElement("a");a.href=product.source_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Fuente: "+(product.source_title||"ver precio");li.append(a);}
    if(product.notes){const note=document.createElement("small");note.textContent=product.notes;li.append(note);}list.append(li);
