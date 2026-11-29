@@ -1,15 +1,4 @@
 
-/* Navegación explícita: Compra online y Folletos son destinos independientes */
-document.querySelectorAll('a[href="#compras-online"]').forEach(link=>{
- link.addEventListener("click",event=>{
-  const target=document.getElementById("compras-online");
-  if(!target)return;
-  event.preventDefault();
-  history.replaceState(null,"","#compras-online");
-  target.scrollIntoView({behavior:"smooth",block:"start"});
- });
-});
-
 const $ = (id) => document.getElementById(id);
 const BASKET_STORAGE_KEY = "colloexpres-shopping-list-v1";
 function loadBasket(){
@@ -287,6 +276,9 @@ $("menuBtn").addEventListener("click", async () => {
   const menuPage=page("Hacer menú","Crea ideas de comidas con ayuda de la IA.");
   const comparePage=page("Comparación de supermercados","DIA · Eroski · Gadis · Familia y más.");
   const flyersPage=page("Folletos y ofertas","Consulta los catálogos vigentes de supermercados en Vigo y alrededores.");
+  const onlinePage=page("Compra online","Elige una tienda para preparar tu lista de la compra.");
+  const onlinePanel=document.getElementById("compras-online");
+  if(onlinePanel)onlinePage.append(onlinePanel);
   flyersPage.insertAdjacentHTML("beforeend",'<section class="flyers-panel"><p class="helper-status">Consulta folletos y promociones recientes de Carrefour, Lidl, Aldi, DIA, Eroski, Froiz, Gadis, Alcampo y otras cadenas. Las fechas y la disponibilidad pueden variar según la tienda.</p><a class="flyer-main-link" href="https://quecomprar.org/ofertas/vigo/" target="_blank" rel="noopener noreferrer"><span>📍</span><span><strong>Ofertas actuales en Vigo</strong><small>Folletos, productos y fechas de validez por supermercado</small></span><b>↗</b></a><a class="flyer-link" href="https://www.kimbino.es/ciudad/vigo/categoria/supermercados/" target="_blank" rel="noopener noreferrer"><span>📰</span><span><strong>Todos los folletos en Kimbino</strong><small>Catálogos de supermercados y tiendas en Vigo</small></span><b>↗</b></a><a class="flyer-link" href="https://www.ofertero.es/ofertas/vigo/supermercados/" target="_blank" rel="noopener noreferrer"><span>🏷️</span><span><strong>Más catálogos y promociones</strong><small>Otra recopilación de folletos vigentes en Vigo</small></span><b>↗</b></a><p class="flyer-note">Los enlaces abren páginas externas. COLLOEXPRES no controla sus publicaciones ni garantiza que cada oferta siga disponible; comprueba siempre la fecha y las condiciones del folleto.</p></section>');
   menuPage.append(menu);
   weekly.append(ai);
@@ -294,7 +286,7 @@ $("menuBtn").addEventListener("click", async () => {
   comparePage.append(retailers,results);
   if(hero)hero.remove();
   workspace.remove();
-  const pages=[home,menuPage,weekly,comparePage,basket,flyersPage];
+  const pages=[home,menuPage,weekly,comparePage,basket,onlinePage,flyersPage];
   const book=document.createElement("div");book.className="book-view";
   const frame=document.createElement("div");frame.className="book-frame";
   pages.forEach((p,i)=>{
@@ -315,7 +307,7 @@ $("menuBtn").addEventListener("click", async () => {
   function show(n){current=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>{p.classList.toggle("active-page",i===current);p.setAttribute("aria-hidden",i===current?"false":"true");});controls.querySelector(".book-page-count").textContent=(current+1)+" / "+pages.length;controls.querySelector(".book-prev").disabled=current===0;controls.querySelector(".book-next").disabled=current===pages.length-1;window.scrollTo({top:0,behavior:"smooth"});}
   // Enlaces directos para que cada tarjeta abra su página, también en Safari iPhone.
   const homeCards=home.querySelectorAll(".main-menu-card");
-  const destinations=[1,2,3,4,6,5];
+  const destinations=[1,2,3,4,5,6];
   homeCards.forEach((card,index)=>card.addEventListener("click",event=>{
     event.preventDefault();
     show(destinations[index] ?? 1);
@@ -332,7 +324,7 @@ $("menuBtn").addEventListener("click", async () => {
   });
   controls.querySelector(".book-home").addEventListener("click",()=>show(0));
   // La barra inferior permanece visible y navega entre las páginas del libro.
-  const bottomDestinations={"#inicio":0,"#hacer-menu":1,"#supermercados":3,"#lista":4,"#folletos":5};
+  const bottomDestinations={"#inicio":0,"#hacer-menu":1,"#supermercados":3,"#lista":4,"#compras-online":5,"#folletos":6};
   document.querySelectorAll(".bottom-nav-link").forEach(link=>link.addEventListener("click",event=>{
     const destination=bottomDestinations[link.getAttribute("href")];
     if(destination===undefined)return;
