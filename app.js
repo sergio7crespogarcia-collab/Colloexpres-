@@ -195,6 +195,9 @@ $("menuBtn").addEventListener("click", async () => {
   frame.addEventListener("touchstart",event=>{x=event.changedTouches[0].clientX;y=event.changedTouches[0].clientY;},{passive:true});
   frame.addEventListener("touchend",event=>{const dx=event.changedTouches[0].clientX-x,dy=event.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)show(current+(dx<0?1:-1));},{passive:true});
   show(0);
+  // La comparación vive en su propia página: mostrarla tras generar los resultados.
+  const compareButton=document.getElementById("compareBtn");
+  if(compareButton)compareButton.addEventListener("click",()=>{if(items.length)show(3);});
   const photo=document.getElementById("productPhoto"),preview=document.getElementById("photoPreview"),brandResult=document.getElementById("brandResult");
   photo.addEventListener("change",async()=>{
     const file=photo.files&&photo.files[0];if(!file)return;
