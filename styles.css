@@ -1116,3 +1116,21 @@ body > #pepaChat .pepa-mode-choice button{
     font-size:14px!important;
   }
 }
+
+/* Pepa: respetar estrictamente el modo elegido y evitar controles duplicados */
+body > #pepaChat.pepa-write-mode #pepaVoiceControls,
+body > #pepaChat.pepa-write-mode #pepaModeChoice{display:none!important}
+body > #pepaChat.pepa-write-mode #pepaForm{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  align-self:stretch!important;box-sizing:border-box!important;
+}
+body > #pepaChat.pepa-write-mode #pepaInput{
+  display:block!important;grid-column:1 / -1!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;
+}
+body > #pepaChat.pepa-voice-mode #pepaForm,
+body > #pepaChat.pepa-voice-mode #pepaModeChoice{display:none!important}
+body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
