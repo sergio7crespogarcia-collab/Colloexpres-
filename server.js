@@ -249,49 +249,98 @@ Máximo 35 productos. No incluyas precios. Si la petición no trata de compra, d
 
 
 function buildFreeMenu(prompt) {
-  const days = [
-    {day:"Lunes",lunch:"Lentejas estofadas con verduras",lunch_kcal:420,dinner:"Tortilla de patata con ensalada",dinner_kcal:450},
-    {day:"Martes",lunch:"Pollo al horno con patatas y zanahoria",lunch_kcal:550,dinner:"Crema de calabacín y tostadas con queso",dinner_kcal:380},
-    {day:"Miércoles",lunch:"Arroz con verduras y huevo",lunch_kcal:480,dinner:"Merluza al horno con tomate",dinner_kcal:350},
-    {day:"Jueves",lunch:"Pasta con tomate casero y atún",lunch_kcal:520,dinner:"Ensalada completa de garbanzos",dinner_kcal:450},
-    {day:"Viernes",lunch:"Albóndigas con arroz",lunch_kcal:620,dinner:"Quesadillas de verduras y queso",dinner_kcal:480},
-    {day:"Sábado",lunch:"Guiso de patatas con verduras y pollo",lunch_kcal:550,dinner:"Pizza casera de verduras",dinner_kcal:500},
-    {day:"Domingo",lunch:"Macarrones gratinados y ensalada",lunch_kcal:650,dinner:"Sopa de verduras y tortilla francesa",dinner_kcal:400}
+  const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const text = normalize(prompt);
+  const field = label => {
+    const match = text.match(new RegExp(normalize(label) + "\\s*:\\s*([^\\.\\n]+)"));
+    return match ? match[1].trim() : "";
+  };
+  const diet = field("Tipo de alimentación");
+  const vegetables = field("Verduras");
+  const allergyText = field("Alergias o intolerancias declaradas");
+  const avoidText = field("Alimentos que no quiere");
+  const proteinText = field("Proteínas preferidas");
+  const hasRestrictions = (diet && !/omnívora|sin preferencia|no indicada/.test(diet))
+    || (vegetables && !/sin preferencia|no indicada/.test(vegetables))
+    || (allergyText && !/ninguna indicada|ninguna|no indicada/.test(allergyText))
+    || (avoidText && !/ninguno indicado|ninguno|no indicado/.test(avoidText))
+    || (proteinText && !/sin preferencia especial|sin preferencia|no indicada/.test(proteinText));
+
+  const recipes = [
+    {name:"Pollo al horno con patata y zanahoria",kcal:520,tags:["pollo","carne","verduras"],allergens:[],ingredients:["Pollo","Patatas","Zanahorias","Aceite de oliva"]},
+    {name:"Merluza al horno con patata",kcal:390,tags:["pescado","verduras"],allergens:["pescado"],ingredients:["Merluza","Patatas","Limón","Aceite de oliva"]},
+    {name:"Tortilla de patata con ensalada",kcal:460,tags:["huevo","verduras"],allergens:["huevo"],ingredients:["Huevos","Patatas","Lechuga","Tomate"]},
+    {name:"Arroz con pollo y verduras",kcal:510,tags:["pollo","carne","verduras"],allergens:[],ingredients:["Arroz","Pollo","Pimiento","Zanahoria"]},
+    {name:"Salmón a la plancha con arroz",kcal:540,tags:["pescado"],allergens:["pescado"],ingredients:["Salmón","Arroz","Limón"]},
+    {name:"Lomo de cerdo con patatas asadas",kcal:560,tags:["carne"],allergens:[],ingredients:["Lomo de cerdo","Patatas","Ajo"]},
+    {name:"Garbanzos guisados con espinacas",kcal:430,tags:["legumbres","vegano","vegetariano","verduras"],allergens:[],ingredients:["Garbanzos","Espinacas","Tomate","Cebolla"]},
+    {name:"Ensalada templada de quinoa y verduras",kcal:410,tags:["vegano","vegetariano","verduras"],allergens:[],ingredients:["Quinoa","Calabacín","Pimiento","Tomate"]},
+    {name:"Bacalao con tomate y arroz",kcal:470,tags:["pescado"],allergens:["pescado"],ingredients:["Bacalao","Tomate","Arroz"]},
+    {name:"Ternera guisada con patata",kcal:590,tags:["carne"],allergens:[],ingredients:["Ternera","Patatas","Zanahorias","Cebolla"]},
+    {name:"Huevos revueltos con champiñones y patata",kcal:420,tags:["huevo","vegetariano","verduras"],allergens:["huevo"],ingredients:["Huevos","Champiñones","Patatas"]},
+    {name:"Pechuga de pollo a la plancha con arroz",kcal:440,tags:["pollo","carne"],allergens:[],ingredients:["Pechuga de pollo","Arroz","Limón"]},
+    {name:"Lentejas estofadas con verduras",kcal:450,tags:["legumbres","vegano","vegetariano","verduras"],allergens:[],ingredients:["Lentejas","Zanahorias","Cebolla","Tomate"]},
+    {name:"Pisto casero con huevo",kcal:390,tags:["huevo","vegetariano","verduras"],allergens:["huevo"],ingredients:["Huevos","Calabacín","Berenjena","Pimiento","Tomate"]},
+    {name:"Dorada al horno con limón",kcal:430,tags:["pescado"],allergens:["pescado"],ingredients:["Dorada","Limón","Patatas"]},
+    {name:"Tofu salteado con arroz",kcal:460,tags:["vegano","vegetariano"],allergens:["soja"],ingredients:["Tofu","Arroz","Zanahoria"]},
+    {name:"Ensalada de alubias con tomate",kcal:380,tags:["legumbres","vegano","vegetariano","verduras"],allergens:[],ingredients:["Alubias","Tomate","Cebolla","Aceite de oliva"]},
+    {name:"Pavo al horno con boniato",kcal:490,tags:["carne"],allergens:[],ingredients:["Pavo","Boniato","Aceite de oliva"]},
+    {name:"Crema de calabacín y huevo cocido",kcal:350,tags:["huevo","vegetariano","verduras"],allergens:["huevo"],ingredients:["Calabacín","Patata","Huevo"]},
+    {name:"Arroz con verduras y garbanzos",kcal:470,tags:["legumbres","vegano","vegetariano","verduras"],allergens:[],ingredients:["Arroz","Garbanzos","Pimiento","Zanahoria"]}
   ];
-  const shopping_list = [
-    {name:"Lentejas",quantity:"500 g"},{name:"Patatas",quantity:"2 kg"},{name:"Huevos",quantity:"12 unidades"},
-    {name:"Cebollas",quantity:"4 unidades"},{name:"Zanahorias",quantity:"1 kg"},{name:"Calabacines",quantity:"3 unidades"},
-    {name:"Pollo",quantity:"1,2 kg"},{name:"Merluza",quantity:"600 g"},{name:"Arroz",quantity:"500 g"},
-    {name:"Pasta",quantity:"1 kg"},{name:"Tomate triturado",quantity:"2 botes"},{name:"Atún",quantity:"2 latas"},
-    {name:"Garbanzos cocidos",quantity:"2 botes"},{name:"Carne picada",quantity:"500 g"},{name:"Queso",quantity:"400 g"},
-    {name:"Tortillas de trigo",quantity:"1 paquete"},{name:"Harina",quantity:"500 g"},{name:"Levadura",quantity:"1 sobre"},
-    {name:"Lechuga",quantity:"2 unidades"},{name:"Tomates",quantity:"6 unidades"},{name:"Verduras variadas",quantity:"1 kg"},
-    {name:"Caldo",quantity:"1 litro"}
+  const allergenRules = [
+    ["gluten",["gluten","trigo","cebada","centeno","avena"]],
+    ["lactosa",["lactosa","leche","lacteos"]],
+    ["leche",["leche","lacteos","lactosa"]],
+    ["huevo",["huevo"]],
+    ["pescado",["pescado"]],
+    ["marisco",["marisco","crustaceos","moluscos"]],
+    ["frutos secos",["frutos secos","nueces","almendras","avellanas","cacahuetes"]],
+    ["cacahuete",["cacahuete","mani"]],
+    ["soja",["soja"]],
+    ["sesamo",["sesamo"]]
   ];
-  // El modo de respaldo también cambia la combinación de platos en cada generación.
-  const mealPool = days.flatMap(day => [
-    { meal: day.lunch, kcal: day.lunch_kcal, type: "lunch" },
-    { meal: day.dinner, kcal: day.dinner_kcal, type: "dinner" }
-  ]);
-  for (let i = mealPool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [mealPool[i], mealPool[j]] = [mealPool[j], mealPool[i]];
-  }
-  const variedDays = days.map((day, index) => {
-    const lunch = mealPool[index * 2];
-    const dinner = mealPool[index * 2 + 1];
-    return {
-      day: day.day,
-      lunch: lunch.meal, lunch_kcal: lunch.kcal,
-      dinner: dinner.meal, dinner_kcal: dinner.kcal,
-      daily_kcal: lunch.kcal + dinner.kcal
-    };
+  const excludedAllergens = new Set();
+  for (const [key, values] of allergenRules) if (values.some(v => allergyText.includes(v))) excludedAllergens.add(key);
+  const excludedWords = avoidText.split(/[,;]+/).map(x => x.trim()).filter(x => x.length >= 3);
+  const isVegetarian = /vegetariana/.test(diet) && !/vegana/.test(diet);
+  const isVegan = /vegana/.test(diet);
+  const isPescetarian = /pescetariana/.test(diet);
+  const preferred = [];
+  if (proteinText.includes("pollo")) preferred.push("pollo");
+  if (proteinText.includes("otras carnes")) preferred.push("carne");
+  if (proteinText.includes("pescado")) preferred.push("pescado");
+  if (proteinText.includes("huevos")) preferred.push("huevo");
+  if (proteinText.includes("legumbres")) preferred.push("legumbres");
+  const allowVegetables = !/ninguna|no quiero verduras/.test(vegetables);
+  const filtered = recipes.filter(recipe => {
+    if (recipe.allergens.some(a => excludedAllergens.has(a))) return false;
+    const recipeText = normalize(recipe.name + " " + recipe.ingredients.join(" "));
+    if (excludedWords.some(word => recipeText.includes(word))) return false;
+    if (isVegan && !recipe.tags.includes("vegano")) return false;
+    if (isVegetarian && !recipe.tags.includes("vegetariano")) return false;
+    if (isPescetarian && (recipe.tags.includes("carne") || recipe.tags.includes("pollo"))) return false;
+    if (!allowVegetables && recipe.tags.includes("verduras")) return false;
+    if (preferred.length && !preferred.some(tag => recipe.tags.includes(tag)) && !recipe.tags.includes("vegano") && !recipe.tags.includes("vegetariano")) return false;
+    return true;
   });
+  if (hasRestrictions && filtered.length < 14) return null;
+  const pool = filtered.length >= 14 ? filtered : recipes;
+  const shuffled = [...pool];
+  for (let i=shuffled.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; }
+  const selected = shuffled.slice(0,14);
+  const days = Array.from({length:7},(_,i)=>{
+    const lunch=selected[i*2], dinner=selected[i*2+1];
+    return {day:["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"][i],
+      lunch:lunch.name,lunch_kcal:lunch.kcal,dinner:dinner.name,dinner_kcal:dinner.kcal,daily_kcal:lunch.kcal+dinner.kcal};
+  });
+  const ingredientMap = new Map();
+  selected.forEach(recipe=>recipe.ingredients.forEach(name=>ingredientMap.set(normalize(name),name)));
+  const shopping_list=[...ingredientMap.values()].map(name=>({name,quantity:"Cantidad según raciones y receta"}));
   return {
-    summary:"Menú semanal de respaldo con combinaciones variadas. Las calorías son aproximadas por ración para comida y cena; pueden variar según cantidades, ingredientes y preparación. Revisa cantidades, gustos y posibles alergias antes de usarlo.",
-    days: variedDays,
-    shopping_list,
-    mode:"free_template"
+    summary:"Menú semanal de respaldo sin IA, creado a partir de recetas predefinidas y filtrado según las preferencias indicadas. Las calorías son aproximadas por ración. Revisa siempre etiquetas, trazas y contaminación cruzada: este filtro no garantiza seguridad frente a alérgenos.",
+    days,shopping_list,mode:"filtered_template",
+    nutrition_note:"Calorías aproximadas por persona y ración; el subtotal incluye comida y cena."
   };
 }
 
