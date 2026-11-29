@@ -65,6 +65,22 @@ test("list interpretation reports missing API key clearly", async () => {
   assert.match(data.error, /OPENAI_API_KEY/);
 });
 
+test("free weekly menu includes per-meal calorie estimates and daily subtotal", async () => {
+  const response = await fetch(`${baseUrl}/api/generate-menu`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ prompt: "Menú variado para dos personas" })
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.days.length, 7);
+  for (const day of data.days) {
+    assert.equal(Number.isInteger(day.lunch_kcal), true);
+    assert.equal(Number.isInteger(day.dinner_kcal), true);
+    assert.equal(day.daily_kcal, day.lunch_kcal + day.dinner_kcal);
+  }
+});
+
 test("product analysis rejects unsupported image types", async () => {
   const response = await fetch(`${baseUrl}/api/analyze-product`, {
     method: "POST",
