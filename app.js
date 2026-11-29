@@ -67,7 +67,7 @@ async function compare(){
  if(!pendingItems.length){$("savingCard").textContent="Añade productos pendientes a tu cesta para comparar.";$("results").classList.remove("hidden");return;}
  const postalCode=$("postalCodeInput")?.value.trim()||getSavedPostalCode();
  if(!/^\d{5}$/.test(postalCode)){setPostalCodeStatus("Introduce un código postal español de 5 cifras antes de comparar.");$("postalCodeInput")?.focus();return;}
- const stores=["DIA","Gadis","Familia","Eroski","Mercadona","Carrefour","Lidl","Aldi","Alcampo"];
+ const stores=["DIA","Gadis","Familia","Eroski","Mercadona","Carrefour","Lidl","Aldi","Alcampo","Amazon"];
  const radiusKm=Number($("searchRadius")?.value)||20;
  const button=$("compareBtn"),original=button.textContent;button.disabled=true;button.textContent="Pepa está buscando precios…";
  $("storeResults").innerHTML='<p class="helper-status">Buscando precios publicados en Internet. Puede tardar un poco…</p>';
@@ -86,6 +86,16 @@ $("productInput").addEventListener("keydown",e=>{if(e.key==="Enter")addItem($("p
 document.querySelectorAll("[data-item]").forEach(b=>b.addEventListener("click",()=>addItem(b.dataset.item)));
 $("clearBtn").addEventListener("click",()=>{items=[];render();$("results").classList.add("hidden");});
 $("compareBtn").addEventListener("click",compare);
+const onlineSearch=$("onlineProductSearch");
+const amazonOnlineLink=document.querySelector('.online-store-link[data-store="Amazon"]');
+function updateOnlineAmazonSearch(){
+ const query=onlineSearch?.value.trim()||"";
+ if(amazonOnlineLink)amazonOnlineLink.href=query?"https://www.amazon.es/s?k="+encodeURIComponent(query):"https://www.amazon.es/";
+}
+if(onlineSearch)onlineSearch.addEventListener("input",updateOnlineAmazonSearch);
+if(onlineSearch)onlineSearch.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();updateOnlineAmazonSearch();amazonOnlineLink?.click();}});
+$("onlineSearchBtn")?.addEventListener("click",()=>{if(!onlineSearch?.value.trim()){onlineSearch?.focus();return;}updateOnlineAmazonSearch();amazonOnlineLink?.click();});
+
 $("aiBtn").addEventListener("click", async () => {
   const prompt = $("aiPrompt").value.trim();
   const status = $("aiStatus");
@@ -495,7 +505,7 @@ $("menuBtn").addEventListener("click", async () => {
       .catch(error=>{pending.remove();say(error.message);setPepaActivity("error",error.message);})
       .finally(()=>{send.disabled=false;send.textContent="Enviar";input.focus();});
   }
-  const pages={"inicio":"0","portada":"0","hacer menú":"1","menú":"1","menú semanal":"2","planificador":"2","comparación":"3","supermercados":"3","cesta":"4","lista":"4","compra":"4","folletos":"6","ofertas":"6"};
+  const pages={"inicio":"0","portada":"0","hacer menú":"1","menú":"1","menú semanal":"2","planificador":"2","comparación":"3","supermercados":"3","cesta":"4","lista":"4","compra":"4","folletos":"6","ofertas":"6","compras online":"compras-online","online":"compras-online"};
   function say(text,who="bot"){const p=document.createElement("p");p.className="pepa-bubble "+(who==="user"?"pepa-user":"pepa-bot");p.textContent=text;messages.append(p);messages.scrollTop=messages.scrollHeight;}
   function goPage(destination){const bookPage=document.querySelector('.book-page[data-page="'+destination+'"]');if(bookPage){const n=Number(destination);document.querySelectorAll(".book-page").forEach((p,i)=>{p.classList.toggle("active-page",i===n);p.setAttribute("aria-hidden",i===n?"false":"true");});const count=document.querySelector(".book-page-count");if(count)count.textContent=(n+1)+" / "+document.querySelectorAll(".book-page").length;const prev=document.querySelector(".book-prev"),next=document.querySelector(".book-next");if(prev)prev.disabled=n===0;if(next)next.disabled=n===document.querySelectorAll(".book-page").length-1;return true;}const section=document.getElementById(String(destination));if(section){section.scrollIntoView({behavior:"smooth",block:"start"});return true;}return false;}
   function addProducts(products){let count=0;(products||[]).slice(0,35).forEach(item=>{const name=typeof item==="string"?item:[item.quantity,item.name,item.size].filter(Boolean).join(" ").trim();if(name){items.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name,done:false});count++;}});render();return count;}
