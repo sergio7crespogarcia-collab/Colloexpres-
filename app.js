@@ -1,3 +1,15 @@
+
+/* Navegación explícita: Compra online y Folletos son destinos independientes */
+document.querySelectorAll('a[href="#compras-online"]').forEach(link=>{
+ link.addEventListener("click",event=>{
+  const target=document.getElementById("compras-online");
+  if(!target)return;
+  event.preventDefault();
+  history.replaceState(null,"","#compras-online");
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+});
+
 const $ = (id) => document.getElementById(id);
 const BASKET_STORAGE_KEY = "colloexpres-shopping-list-v1";
 function loadBasket(){
