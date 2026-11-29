@@ -76,80 +76,148 @@ app.post("/api/analyze-product", async (req, res) => {
 app.post("/api/compare-prices", async (req, res) => {
   try {
     const postalCode = typeof req.body?.postalCode === "string" ? req.body.postalCode.trim() : "";
-    const products = Array.isArray(req.body?.products) ? req.body.products.slice(0, 30).map(p => ({name:String(p?.name || "").trim().slice(0,160)})).filter(p => p.name) : [];
+    const products = Array.isArray(req.body?.products) ? req.body.products.slice(0, 30).map(p => ({ name: String(p?.name || "").trim().slice(0, 160) })).filter(p => p.name) : [];
     const stores = Array.isArray(req.body?.stores) ? req.body.stores.slice(0, 12).map(s => String(s).trim()).filter(Boolean) : [];
     const radiusKm = Number.isInteger(Number(req.body?.radiusKm)) ? Math.min(30, Math.max(1, Number(req.body.radiusKm))) : 20;
-    if (!/^\d{5}$/.test(postalCode)) return res.status(400).json({error:"Introduce un código postal español de 5 cifras."});
-    if (!products.length) return res.status(400).json({error:"Tu cesta no tiene productos pendientes."});
-    if (!stores.length) return res.status(400).json({error:"Selecciona al menos un supermercado."});
-    if (!process.env.OPENAI_API_KEY) return res.status(503).json({error:"Falta configurar OPENAI_API_KEY en Render."});
+    if (!/^\d{5}$/.test(postalCode)) return res.status(400).json({ error: "Introduce un código postal español de 5 cifras." });
+    if (!products.length) return res.status(400).json({ error: "Tu cesta no tiene productos pendientes." });
+    if (!stores.length) return res.status(400).json({ error: "Selecciona al menos un supermercado." });
+    if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "Falta configurar OPENAI_API_KEY en Render." });
+
     const checkedAt = new Date().toISOString();
-    const prompt = "Investiga precios de TODOS los productos de esta cesta, en CADA una de estas cadenas: " + stores.join(", ") + ". Código postal de referencia: " + postalCode + " (averigua localidad y provincia); radio de tiendas físicas: " + radiusKm + " km. IMPORTANTE: no limites la búsqueda a sucursales locales ni descartes precios de catálogos online por no tener dirección de tienda. Para cada cadena y producto haz búsquedas específicas combinando nombre exacto del producto + supermercado + precio. FUENTES EN ESTE ORDEN: (1) ficha o catálogo oficial del supermercado (por ejemplo mercadona.es, carrefour.es, dia.es, alcampo.es, eroski.es, gadisline.com, familiaonline.es, lidl.es, aldi.es); (2) si la cadena no publica una ficha accesible, comparadores españoles que indiquen fuente y fecha, como Faltao, Findit, PriceTrack, Suppy, QuéFalta o CholloSúper; (3) folletos oficiales vigentes o catálogos de ofertas con fecha. No uses páginas genéricas de búsqueda como fuente del precio. Acepta el precio de catálogo online nacional o regional si no se puede confirmar el precio de Marín, pero marca claramente 'precio online/de referencia; no confirmado en tienda de Marín'. No presentes el precio de otra provincia como precio local. Prioriza precios con fecha de hoy o de los últimos 7 días; si solo encuentras un precio anterior, no lo sumes al total y explica su antigüedad. Para cada producto, intenta localizar equivalencia exacta de marca, cantidad y formato; si no existe, marca la coincidencia como alternativa y no la mezcles como si fuera idéntica. No inventes precios, fechas, formatos, disponibilidad, direcciones ni distancias. La dirección y distancia de una sucursal son datos separados del precio online: incluye una sucursal solo si puedes verificarla razonablemente dentro del radio; si no, deja dirección y distancia vacías pero conserva el precio online con su aviso. Devuelve SOLO JSON con esta estructura: {\"stores\":[{\"name\":\"cadena\",\"address\":\"dirección local verificada o vacío\",\"distance_km\":null,\"products\":[{\"requested_product\":\"producto solicitado\",\"matched_product\":\"producto localizado\",\"brand\":\"marca identificada o vacío\",\"price\":1.23,\"unit\":\"formato\",\"status\":\"found|not_found|uncertain\",\"price_scope\":\"local|online_reference\",\"published_at\":\"fecha explícita o vacío\",\"offer\":false,\"source_url\":\"URL específica de la ficha o comparador\",\"source_title\":\"título de la página\",\"notes\":\"marca, cantidad, región, vigencia y limitaciones\"}]}]}. Incluye una fila para cada producto de cada cadena, aunque no encuentres precio. Solo usa price numérico cuando la página fuente muestra ese importe y puedes identificar el producto y su formato; si no, price:null. En price_scope usa local solo si la fuente confirma el precio para la tienda/zona del código postal; usa online_reference para catálogos o comparadores sin confirmación local. No inventes ni extrapoles un total: el servidor sumará únicamente precios verificados y mostrará cuántos productos faltan. Código postal: " + postalCode + ". Productos: " + JSON.stringify(products); 
-    const upstream = await fetch(API_URL, {
-      method:"POST",headers:{"Authorization":"Bearer " + process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({model:MODEL,tools:[{type:"web_search",search_context_size:"high",user_location:{type:"approximate",country:"ES",timezone:"Europe/Madrid"}}],tool_choice:"required",input:prompt,max_output_tokens:16000})
+    const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const emptyStore = (name, reason) => ({
+      name, address: "", distance_km: null,
+      products: products.map(product => ({
+        requested_product: product.name, matched_product: "", brand: "", price: null, currency: "EUR",
+        unit: "", status: "not_found", price_scope: "online_reference", offer: false,
+        source_url: "", source_title: "", published_at: "", notes: reason
+      })),
+      total: 0, priced_count: 0, missing_count: products.length
     });
-    const payload=await upstream.json();
-    if(!upstream.ok){ console.error("Price comparison OpenAI error:", JSON.stringify({status:upstream.status,code:payload?.error?.code||null,type:payload?.error?.type||null,message:payload?.error?.message||"No error message returned"})); return res.status(502).json({error:friendlyAIError(payload,"No se pudo completar la búsqueda web. Comprueba el acceso de la API a la búsqueda web.")}); }
-    const outputText=(payload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
-    if(!outputText)return res.status(502).json({error:"La búsqueda no devolvió resultados estructurados."});
-    let parsed;
-    try {
-      const cleaned = outputText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-      const first = cleaned.indexOf("{");
-      const last = cleaned.lastIndexOf("}");
-      if (first < 0 || last <= first) throw new Error("La respuesta no contiene un objeto JSON.");
-      parsed = JSON.parse(cleaned.slice(first, last + 1));
-    } catch (parseError) {
-      console.error("Price comparison response parse error; attempting JSON repair:", JSON.stringify({message:parseError.message,outputLength:outputText.length,outputPreview:outputText.slice(0,500)}));
-      // Web search output cannot use strict JSON mode in the same request.
-      // A second, search-free Responses call repairs the structure without inventing missing facts.
+
+    async function searchOneStore(storeName) {
+      const prompt = "Investiga SOLO la cadena " + storeName + " para esta cesta. Código postal de referencia: " + postalCode +
+        " (Marín, Pontevedra, si corresponde); radio de tiendas físicas: " + radiusKm + " km. Busca cada producto por separado, priorizando fichas y catálogos oficiales de " + storeName +
+        "; si no hay ficha oficial accesible, usa comparadores españoles o folletos oficiales con fuente y fecha. No uses páginas genéricas de resultados como fuente de un precio. Acepta precios online nacionales o regionales si no puedes confirmar el precio en Marín, pero marca price_scope como online_reference y explícalo en notes. Usa price_scope local solo si la fuente confirma el precio para la zona o tienda del código postal. No presentes precios de otra provincia como locales. Prioriza precios de hoy o de los últimos 7 días; precios más antiguos no se suman y deben quedar como uncertain o not_found con la antigüedad explicada. Respeta marca, cantidad y formato; si es una alternativa, indícalo claramente y no la presentes como coincidencia exacta. No inventes precios, marcas, fechas, disponibilidad, direcciones, distancias ni enlaces. Devuelve un único objeto JSON con esta forma: {\"name\":\"" + storeName +
+        "\",\"address\":\"dirección local verificada o vacío\",\"distance_km\":null,\"products\":[{\"requested_product\":\"nombre EXACTO de la solicitud\",\"matched_product\":\"producto localizado\",\"brand\":\"marca o vacío\",\"price\":1.23,\"unit\":\"formato\",\"status\":\"found|not_found|uncertain\",\"price_scope\":\"local|online_reference\",\"published_at\":\"fecha explícita o vacío\",\"offer\":false,\"source_url\":\"URL https específica de la ficha\",\"source_title\":\"título de la fuente\",\"notes\":\"coincidencia, región, vigencia y limitaciones\"}]}. Incluye exactamente una fila por producto y conserva requested_product exactamente como aparece abajo. Usa price numérico únicamente si la fuente muestra ese importe y permite identificar producto y formato; en otro caso usa null. Productos: " + JSON.stringify(products);
+
+      const upstream = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: MODEL,
+          tools: [{ type: "web_search", search_context_size: "high", user_location: { type: "approximate", country: "ES", timezone: "Europe/Madrid" } }],
+          tool_choice: "required", input: prompt, max_output_tokens: 8000
+        })
+      });
+      const payload = await upstream.json();
+      if (!upstream.ok) {
+        console.error("Price comparison store search error:", storeName, JSON.stringify({
+          status: upstream.status, code: payload?.error?.code || null,
+          type: payload?.error?.type || null, message: payload?.error?.message || "No error message returned"
+        }));
+        throw new Error(friendlyAIError(payload, "Falló la búsqueda de " + storeName + "."));
+      }
+      const outputText = (payload.output || []).flatMap(part => part.content || [])
+        .filter(part => part.type === "output_text").map(part => part.text).join("\n");
+      if (!outputText) throw new Error("La búsqueda de " + storeName + " no devolvió texto.");
+
+      function parseStoreJson(text) {
+        const fence = new RegExp("^" + String.fromCharCode(96) + "{3}(?:json)?\\s*", "i");
+        const cleaned = String(text || "").trim().replace(fence, "").replace(new RegExp("\\s*" + String.fromCharCode(96) + "{3}$"), "");
+        const first = cleaned.indexOf("{");
+        const last = cleaned.lastIndexOf("}");
+        if (first < 0 || last <= first) throw new Error("No se encontró un objeto JSON completo.");
+        return JSON.parse(cleaned.slice(first, last + 1));
+      }
+
+      let parsed;
       try {
+        parsed = parseStoreJson(outputText);
+      } catch (parseError) {
+        console.error("Price comparison store JSON parse error:", storeName, parseError.message);
         const repair = await fetch(API_URL, {
-          method:"POST",
-          headers:{"Authorization":"Bearer " + process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
-          body:JSON.stringify({
-            model:MODEL,
-            instructions:"Eres un reparador de JSON. Convierte el contenido recibido en un único objeto JSON válido con la clave stores y su array. Conserva solo datos presentes en el texto: no inventes precios, marcas, fechas, fuentes, tiendas ni productos. Si un dato falta o está roto, usa null, cadena vacía o array vacío según corresponda. Cada tienda debe tener name y products; cada producto requested_product, matched_product, brand, price, unit, status, price_scope, published_at, offer, source_url, source_title y notes. status solo found, not_found o uncertain. Devuelve exclusivamente el objeto JSON.",
-            input:"Repara este resultado de búsqueda y devuelve JSON válido. No añadas datos: "+outputText.slice(0,90000),
-            text:{format:{type:"json_object"}},
-            max_output_tokens:16000
+          method: "POST",
+          headers: { "Authorization": "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: MODEL,
+            instructions: "Convierte el texto en un único objeto JSON válido para una sola cadena de supermercado. Conserva solo datos explícitos. No inventes precios, marcas, fechas, fuentes, productos ni direcciones. Cada producto debe tener requested_product, matched_product, brand, price, unit, status, price_scope, published_at, offer, source_url, source_title y notes. Devuelve solo JSON.",
+            input: "Repara únicamente la estructura JSON de esta respuesta, sin completar datos ausentes: " + outputText.slice(0, 50000),
+            text: { format: { type: "json_object" } }, max_output_tokens: 8000
           })
         });
-        const repairPayload=await repair.json();
-        if(!repair.ok) throw new Error(repairPayload?.error?.message||"Falló la reparación del JSON.");
-        const repairedText=(repairPayload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
-        parsed=JSON.parse(repairedText);
-      } catch (repairError) {
-        console.error("Price comparison JSON repair failed:", repairError.message);
-        return res.status(502).json({error:"La búsqueda encontró información, pero el formato de respuesta llegó incompleto. No se han mostrado precios dudosos. Inténtalo de nuevo."});
+        const repairPayload = await repair.json();
+        if (!repair.ok) throw new Error(repairPayload?.error?.message || "No se pudo reparar la respuesta de " + storeName + ".");
+        const repairedText = (repairPayload.output || []).flatMap(part => part.content || [])
+          .filter(part => part.type === "output_text").map(part => part.text).join("\n");
+        parsed = parseStoreJson(repairedText);
       }
-    }
-    const normalizedStores=(Array.isArray(parsed.stores)?parsed.stores:[]).slice(0,12).map(store=>{
-      const rawRows=(Array.isArray(store.products)?store.products:[]).slice(0,30);
-      const normalizeProductName=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-      const rows=products.map(requested=>{
-        const wanted=normalizeProductName(requested.name);
-        const row=rawRows.find(candidate=>normalizeProductName(candidate.requested_product)===wanted);
-        if(!row) return {requested_product:requested.name,matched_product:"",brand:"",price:null,currency:"EUR",unit:"",status:"not_found",price_scope:"online_reference",offer:false,source_url:"",source_title:"",published_at:"",notes:"No se encontró un precio verificable para este producto en esta cadena."};
-        const status=["found","not_found","uncertain"].includes(row.status)?row.status:"uncertain";
-        const validSource=typeof row.source_url==="string"&&/^https:\/\//i.test(row.source_url);
-        const price=typeof row.price==="number"&&Number.isFinite(row.price)&&row.price>=0&&status==="found"&&validSource?Math.round(row.price*100)/100:null;
-        return {requested_product:String(row.requested_product||"").slice(0,160),matched_product:String(row.matched_product||"").slice(0,180),brand:String(row.brand||"").slice(0,100),price,currency:"EUR",unit:String(row.unit||"").slice(0,100),status:price===null?(status==="found"?"uncertain":status):"found",price_scope:row.price_scope==="local"?"local":"online_reference",offer:Boolean(row.offer),source_url:price===null?"":String(row.source_url).slice(0,1000),source_title:String(row.source_title||"").slice(0,180),published_at:String(row.published_at||"").slice(0,80),notes:String(row.notes||"").slice(0,300)};
+
+      const storeData = parsed.store || (Array.isArray(parsed.stores) ? parsed.stores[0] : parsed);
+      const rawRows = Array.isArray(storeData.products) ? storeData.products : [];
+      const rows = products.map(requested => {
+        const wanted = normalize(requested.name);
+        const row = rawRows.find(candidate => normalize(candidate?.requested_product) === wanted);
+        if (!row) return {
+          requested_product: requested.name, matched_product: "", brand: "", price: null, currency: "EUR",
+          unit: "", status: "not_found", price_scope: "online_reference", offer: false,
+          source_url: "", source_title: "", published_at: "",
+          notes: "La búsqueda de esta cadena no devolvió un resultado verificable para este producto."
+        };
+        const status = ["found", "not_found", "uncertain"].includes(row.status) ? row.status : "uncertain";
+        const validSource = typeof row.source_url === "string" && /^https:\/\//i.test(row.source_url);
+        const price = typeof row.price === "number" && Number.isFinite(row.price) && row.price >= 0 && status === "found" && validSource
+          ? Math.round(row.price * 100) / 100 : null;
+        return {
+          requested_product: requested.name,
+          matched_product: String(row.matched_product || "").slice(0, 180),
+          brand: String(row.brand || "").slice(0, 100),
+          price, currency: "EUR", unit: String(row.unit || "").slice(0, 100),
+          status: price === null ? (status === "found" ? "uncertain" : status) : "found",
+          price_scope: row.price_scope === "local" ? "local" : "online_reference",
+          offer: Boolean(row.offer), source_url: price === null ? "" : row.source_url.slice(0, 1000),
+          source_title: String(row.source_title || "").slice(0, 180),
+          published_at: String(row.published_at || "").slice(0, 80),
+          notes: String(row.notes || "").slice(0, 300)
+        };
       });
-      const priced=rows.filter(x=>x.price!==null);
-      return {name:String(store.name||"Supermercado").slice(0,80),address:String(store.address||"").slice(0,220),distance_km:typeof store.distance_km==="number"&&Number.isFinite(store.distance_km)&&store.distance_km>=0&&store.distance_km<=radiusKm?Math.round(store.distance_km*10)/10:null,products:rows,total:Math.round(priced.reduce((sum,x)=>sum+x.price,0)*100)/100,priced_count:priced.length,missing_count:rows.length-priced.length};
-    });
-    const normalizeStoreName = value => String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-    for (const requestedStore of stores) {
-      const key = normalizeStoreName(requestedStore);
-      if (!normalizedStores.some(store => normalizeStoreName(store.name).includes(key) || key.includes(normalizeStoreName(store.name)))) {
-        const missingProducts = products.map(product => ({requested_product:product.name,matched_product:"",price:null,currency:"EUR",unit:"",status:"not_found",offer:false,source_url:"",source_title:"",published_at:"",notes:"La búsqueda no devolvió una fuente verificable para esta cadena."}));
-        normalizedStores.push({name:requestedStore,address:"",distance_km:null,products:missingProducts,total:0,priced_count:0,missing_count:missingProducts.length});
+      const priced = rows.filter(row => row.price !== null);
+      return {
+        name: storeName, address: String(storeData.address || "").slice(0, 220),
+        distance_km: typeof storeData.distance_km === "number" && Number.isFinite(storeData.distance_km) && storeData.distance_km >= 0 && storeData.distance_km <= radiusKm
+          ? Math.round(storeData.distance_km * 10) / 10 : null,
+        products: rows, total: Math.round(priced.reduce((sum, row) => sum + row.price, 0) * 100) / 100,
+        priced_count: priced.length, missing_count: rows.length - priced.length
+      };
+    }
+
+    // Limita la concurrencia para no lanzar nueve búsquedas pesadas a la vez.
+    const results = new Array(stores.length);
+    let nextIndex = 0;
+    async function worker() {
+      while (true) {
+        const index = nextIndex++;
+        if (index >= stores.length) return;
+        const storeName = stores[index];
+        try {
+          results[index] = await searchOneStore(storeName);
+        } catch (error) {
+          console.error("Price comparison isolated store failure:", storeName, error.message);
+          results[index] = emptyStore(storeName, "No se pudo verificar esta cadena en esta consulta. Las demás cadenas se muestran por separado.");
+        }
       }
     }
-    return res.json({postalCode,radiusKm,checkedAt,stores:normalizedStores,disclaimer:"El precio puede variar según la tienda. Los precios mostrados proceden de las fuentes enlazadas y pueden cambiar por disponibilidad o condiciones de compra; comprueba la fuente antes de comprar. Las distancias son orientativas cuando se han podido verificar."});
-  }catch(err){console.error("Price comparison failed:",err.message);return res.status(500).json({error:"No se pudo comparar la cesta. Inténtalo de nuevo."});}
+    await Promise.all(Array.from({ length: Math.min(3, stores.length) }, () => worker()));
+    return res.json({
+      postalCode, radiusKm, checkedAt, stores: results,
+      failedStores: results.filter(store => store.priced_count === 0).map(store => store.name),
+      disclaimer: "El precio puede variar según la tienda. Los precios mostrados proceden de las fuentes enlazadas y pueden cambiar por disponibilidad o condiciones de compra; comprueba la fuente antes de comprar. Los precios online de referencia no garantizan el importe en la tienda local. Las distancias son orientativas cuando se han podido verificar."
+    });
+  } catch (err) {
+    console.error("Price comparison failed:", err.message);
+    return res.status(500).json({ error: "No se pudo comparar la cesta. Inténtalo de nuevo." });
+  }
 });
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, app: "COLLOEXPRES", ai_configured: Boolean(process.env.OPENAI_API_KEY), model: MODEL }));
