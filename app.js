@@ -109,6 +109,7 @@ $("menuBtn").addEventListener("click", async () => {
     const add=document.createElement("button");add.className="primary-btn";add.textContent="Añadir ingredientes a mi lista";
     add.addEventListener("click",()=>{(data.shopping_list||[]).forEach(product=>{const name=[product.quantity,product.name].filter(Boolean).join(" ");if(name)items.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name,done:false});});render();status.textContent="Ingredientes añadidos a Mi lista.";});
     output.append(add);output.classList.remove("hidden");status.textContent="Menú creado. Revísalo y ajusta cantidades según tu hogar.";
+    window.dispatchEvent(new CustomEvent("colloexpres:menu-created",{detail:{days:Array.isArray(data.days)?data.days:[]}}));
   }catch(error){status.textContent=error.message;}
   finally{button.disabled=false;}
 });
@@ -237,7 +238,7 @@ $("menuBtn").addEventListener("click", async () => {
   if(!panel||!results)return;
   const planner=document.createElement("section");
   planner.className="menu-planner";
-  planner.innerHTML='<h3>🗓️ Organiza tu semana</h3><p>Elige cuándo empieza tu menú y cuándo quieres que el móvil te recuerde hacer la compra.</p><div class="planner-fields"><label>Primer día del menú<input id="menuStartDate" type="date"></label><label>Día para hacer la compra<input id="shoppingReminderDate" type="date"></label><label>Hora del aviso<input id="shoppingReminderTime" type="time" value="10:00"></label></div><div class="planner-actions"><button type="button" class="primary-btn" id="calendarMenuBtn">Añadir menú al calendario</button><button type="button" class="secondary-btn" id="calendarShoppingBtn">Avisarme para hacer la compra</button></div><p class="helper-status" id="calendarStatus" aria-live="polite">Se abrirá un archivo de calendario para añadir los eventos al calendario del móvil.</p>';
+  planner.innerHTML='<h3>🗓️ Organiza tu semana</h3><p>Prepara eventos para tu calendario. Los avisos solo funcionarán después de importar el archivo y aceptar sus alertas en el móvil.</p><div class="planner-fields"><label>Primer día del menú<input id="menuStartDate" type="date"></label><label>Día para hacer la compra<input id="shoppingReminderDate" type="date"></label><label>Hora del aviso<input id="shoppingReminderTime" type="time" value="10:00"></label></div><div class="planner-actions"><button type="button" class="primary-btn" id="calendarMenuBtn">Añadir menú al calendario</button><button type="button" class="secondary-btn" id="calendarShoppingBtn">Avisarme para hacer la compra</button></div><p class="helper-status" id="calendarStatus" aria-live="polite">Se abrirá un archivo de calendario para añadir los eventos al calendario del móvil.</p>';
   const menuButton=document.getElementById("menuBtn");
   // El calendario y los recordatorios pertenecen a «Menú semanal»,
   // no a «Hacer menú», donde se genera la propuesta de comidas.
@@ -272,7 +273,7 @@ $("menuBtn").addEventListener("click", async () => {
     });
     if(!events.length){document.getElementById("calendarStatus").textContent="Este menú no contiene platos para añadir.";return;}
     downloadCalendar(events,"colloexpres-menu-semanal");
-    document.getElementById("calendarStatus").textContent="Archivo creado. Ábrelo en tu iPhone y elige añadir los eventos al calendario. Cada comida tendrá un aviso 30 minutos antes.";
+    document.getElementById("calendarStatus").textContent="Archivo creado. Ábrelo y añádelo al calendario del móvil. Cada comida y cena incluye una alerta 30 minutos antes, si tu calendario admite y tiene activadas las alertas.";
   });
   document.getElementById("calendarShoppingBtn").addEventListener("click",()=>{
     const date=document.getElementById("shoppingReminderDate").value,time=document.getElementById("shoppingReminderTime").value;
@@ -281,7 +282,7 @@ $("menuBtn").addEventListener("click", async () => {
     if(Number.isNaN(startAt.getTime()))return;
     const end=new Date(startAt);end.setMinutes(end.getMinutes()+30);
     downloadCalendar([{start:startAt,end,title:"Hacer la compra · COLLOEXPRES",description:"Revisa tu lista de la compra en COLLOEXPRES."}],"colloexpres-recordatorio-compra");
-    document.getElementById("calendarStatus").textContent="Recordatorio preparado. Abre el archivo y añádelo al calendario del móvil para recibir el aviso.";
+    document.getElementById("calendarStatus").textContent="Evento preparado. Abre el archivo y añádelo al calendario del móvil. La alerta dependerá de los ajustes de esa aplicación.";
   });
   window.addEventListener("colloexpres:menu-created",event=>{
     currentMenu=event.detail;
@@ -305,16 +306,7 @@ $("menuBtn").addEventListener("click", async () => {
     });
   });
   observer.observe(results,{childList:true,subtree:true});
-  const generate=document.getElementById("menuBtn");
-  generate.addEventListener("click",()=>{
-    const check=setInterval(()=>{
-      if(!results.classList.contains("hidden")&&results.querySelector(".day-card")){
-        currentMenu={days:[...results.querySelectorAll(".day-card")].map(card=>({day:card.querySelector("h4")?.textContent||"",lunch:card.querySelectorAll("p")[0]?.textContent.replace(/^Comida:\\s*/,"")||"",dinner:card.querySelectorAll("p")[1]?.textContent.replace(/^Cena:\\s*/,"")||""}))};
-        clearInterval(check);
-      }
-    },250);
-    setTimeout(()=>clearInterval(check),15000);
-  });
+
 })();
 
 
