@@ -1255,3 +1255,9 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .online-product-list a{flex-shrink:0;color:var(--green2);font-weight:700;text-decoration:none;font-size:12px}
 .online-product-list a:hover{text-decoration:underline}
 @media(max-width:650px){.online-controls{flex-direction:column}.online-controls .primary-btn{width:100%}.online-product-list li{align-items:flex-start;flex-direction:column;gap:5px}}
+
+/* Logos gráficos de las marcas en los selectores y accesos online */
+.retailer-logo-image{display:block;width:48px;height:42px;object-fit:contain;margin:0 auto 3px}
+.online-store-link strong{display:flex;align-items:center;gap:9px}
+.online-store-link .retailer-logo-image{width:38px;height:34px;margin:0;flex:0 0 38px}
+#supermercados .retailer-logo{min-height:44px;flex-direction:column}
