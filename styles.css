@@ -1288,3 +1288,5 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 @media(max-width:520px){.home-menu .home-retailer-watermark{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(64px,1fr))!important;gap:6px!important;padding:10px!important}.home-menu .home-retailer-watermark img{width:min(54px,72%)!important;height:48px!important}}
 
 .online-store-link{font:inherit;text-align:left;cursor:pointer;width:100%;appearance:none}.online-store-link:hover,.online-store-link:focus-visible{outline:2px solid #315f8a;outline-offset:2px;transform:translateY(-1px)}.online-store-link b{font-size:12px;font-weight:800;letter-spacing:0}
+
+#compras-online{display:block!important;position:relative;isolation:isolate;scroll-margin-top:22px}#compras-online .online-store-grid{position:relative;z-index:2}#compras-online .online-store-link{position:relative;z-index:3}
