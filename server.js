@@ -346,7 +346,17 @@ app.post("/api/generate-menu", async (req, res) => {
   try {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
     if (!prompt || prompt.length > 2000) return res.status(400).json({ error: "Describe el menú en un máximo de 2.000 caracteres." });
-    if (!process.env.OPENAI_API_KEY) return res.json(buildFreeMenu(prompt));
+    if (!process.env.OPENAI_API_KEY) {
+      const hasSpecificDiet = /tipo de alimentación:\s*(vegetariana|vegana|pescetariana)/i.test(prompt);
+      const hasSpecificVegetables = /verduras:\s*(muchas|pocas|ninguna)/i.test(prompt);
+      const hasAllergies = !/alergias o intolerancias declaradas:\s*ninguna indicada/i.test(prompt);
+      const hasAvoidedFoods = !/alimentos que no quiere:\s*ninguno indicado/i.test(prompt);
+      const hasProteinChoice = !/proteínas preferidas:\s*sin preferencia especial/i.test(prompt);
+      if (hasSpecificDiet || hasSpecificVegetables || hasAllergies || hasAvoidedFoods || hasProteinChoice) {
+        return res.status(503).json({ error: "Para respetar tus alergias y preferencias dietéticas necesitamos tener la IA conectada. No te mostraremos un menú genérico que pueda incumplirlas." });
+      }
+      return res.json(buildFreeMenu(prompt));
+    }
     const varietyStyles = [
       "Prioriza cocina mediterránea y platos caseros tradicionales, con recetas de temporada.",
       "Da protagonismo a verduras, legumbres y pescado, con preparaciones sencillas.",
