@@ -65,8 +65,7 @@ async function compare(){
  if(!pendingItems.length){$("savingCard").textContent="Añade productos pendientes a tu cesta para comparar.";$("results").classList.remove("hidden");return;}
  const postalCode=$("postalCodeInput")?.value.trim()||getSavedPostalCode();
  if(!/^\d{5}$/.test(postalCode)){setPostalCodeStatus("Introduce un código postal español de 5 cifras antes de comparar.");$("postalCodeInput")?.focus();return;}
- const selected=[...document.querySelectorAll('input[name="retailer"]:checked')].map(x=>x.value);
- const stores=selected.length?selected:["DIA","Gadis","Familia","Eroski","Mercadona","Carrefour","Lidl","Aldi","Alcampo"];
+ const stores=["DIA","Gadis","Familia","Eroski","Mercadona","Carrefour","Lidl","Aldi","Alcampo"];
  const radiusKm=Number($("searchRadius")?.value)||20;
  const button=$("compareBtn"),original=button.textContent;button.disabled=true;button.textContent="Pepa está buscando precios…";
  $("storeResults").innerHTML='<p class="helper-status">Buscando precios publicados en Internet. Puede tardar un poco…</p>';
