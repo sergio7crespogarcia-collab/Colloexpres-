@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="logo-colloexpres.svg?v=2">
   <link rel="apple-touch-icon" href="logo-colloexpres.svg?v=2">
-  <link rel="stylesheet" href="styles.css?v=41">
+  <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
   <header class="topbar"><a class="brand" href="#inicio" aria-label="COLLOEXPRES"><span class="brand-mark">C</span><span>COLLO<span class="brand-light">EXPRES</span></span></a><span class="beta">PRIMERA VERSIÓN</span></header>
@@ -59,6 +59,20 @@
         <div id="menuResults" class="menu-results hidden"></div>
       </section>
       <section class="retailers-panel" id="supermercados">
+        <div class="retailer-logo-watermark" aria-hidden="true">
+<img src="https://www.google.com/s2/favicons?domain=dia.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=eroski.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=gadisline.com&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=familiaonline.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=mercadona.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=carrefour.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=alcampo.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=lidl.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=aldi.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=auchan.pt&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=continente.pt&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=amazon.es&sz=128" alt="">
+</div>
         <div><p class="eyebrow">SUPERMERCADOS</p><h3>¿Dónde compras normalmente?</h3><p class="helper-status">Selecciona tus tiendas para preparar futuras comparaciones por código postal.</p></div>
         <div class="postal-code-panel"><label for="postalCodeInput">Tu código postal</label><div class="postal-code-row"><input id="postalCodeInput" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="Ej. 36201" autocomplete="postal-code"><button type="button" id="savePostalCodeBtn" class="secondary-btn">Guardar código postal</button></div><label for="searchRadius" class="radius-label">Radio para buscar supermercados</label><select id="searchRadius" class="radius-select"><option value="10">10 kilómetros</option><option value="15">15 kilómetros</option><option value="20" selected>20 kilómetros (recomendado)</option><option value="25">25 kilómetros</option><option value="30">30 kilómetros</option></select><p id="postalCodeStatus" class="helper-status" aria-live="polite">Se usará para localizar precios de tu zona. Puedes cambiarlo cuando quieras.</p></div>
         <div class="retailer-grid retailer-logo-grid">
@@ -81,6 +95,20 @@
       <div class="compare-row" id="comparar"><div><strong>¿Todo listo?</strong><p>Prepara tu lista; los precios reales aún no están conectados.</p></div><button id="compareBtn" class="primary-btn">Comparar mi cesta →</button></div>
     </section>
     <section id="compras-online" class="online-shopping-panel">
+      <div class="retailer-logo-watermark" aria-hidden="true">
+<img src="https://www.google.com/s2/favicons?domain=dia.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=eroski.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=gadisline.com&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=familiaonline.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=mercadona.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=carrefour.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=alcampo.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=lidl.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=aldi.es&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=auchan.pt&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=continente.pt&sz=128" alt="">
+<img src="https://www.google.com/s2/favicons?domain=amazon.es&sz=128" alt="">
+</div>
       <div class="section-head"><div><p class="eyebrow">TIENDA ONLINE</p><h2>Compras online</h2><p class="helper-status">Abre la tienda oficial para buscar tus productos y completar la compra en su web.</p></div><span class="online-folder-icon">🛍️</span></div>
       <div class="online-search-box"><label for="onlineStoreSelect">Elige dónde quieres hacer la compra</label><div class="input-row online-controls"><select id="onlineStoreSelect" aria-label="Seleccionar tienda"><option>Amazon</option><option>Mercadona</option><option>Carrefour</option><option>DIA</option><option>Eroski</option><option>Alcampo</option><option>Gadis</option><option>Familia</option><option>Lidl</option><option>ALDI</option><option>Auchan</option><option>Continente</option></select><button id="copyOnlineListBtn" class="primary-btn" type="button">Copiar lista completa</button></div><p class="helper-status">Tu lista aparecerá producto por producto con un enlace de búsqueda para la tienda elegida. Revisa el resultado y añádelo al carrito de la tienda.</p></div><div id="onlineBasketTools" class="online-basket-tools"><p class="helper-status">Añade productos a «Mi lista» para preparar la compra en cualquiera de las tiendas.</p></div>
       <div class="online-store-grid">
