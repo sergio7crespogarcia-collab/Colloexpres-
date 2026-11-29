@@ -144,7 +144,7 @@ $("menuBtn").addEventListener("click", async () => {
       const save=document.createElement("button");save.type="button";save.className="primary-btn day-save-btn";save.textContent="Guardar cambios";
       const cancel=document.createElement("button");cancel.type="button";cancel.className="text-button day-cancel-btn";cancel.textContent="Cancelar";
       editor.append(lunchLabel,lunchInput,dinnerLabel,dinnerInput,save,cancel);
-      edit.addEventListener("click",()=>{lunchInput.value=lunch.textContent.replace(/^Comida:\s*/,"");dinnerInput.value=dinner.textContent.replace(/^Cena:\s*/,"");editor.classList.remove("hidden");edit.classList.add("hidden");});
+      edit.addEventListener("click",()=>{lunchInput.value=day.lunch||"";dinnerInput.value=day.dinner||"";editor.classList.remove("hidden");edit.classList.add("hidden");});
       save.addEventListener("click",()=>{
         const nextLunch=lunchInput.value.trim()||"Por definir",nextDinner=dinnerInput.value.trim()||"Por definir";
         if(nextLunch!==(day.lunch||"Por definir"))day.lunch_kcal=null;
