@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="logo-colloexpres.svg?v=2">
   <link rel="apple-touch-icon" href="logo-colloexpres.svg?v=2">
-  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="styles.css?v=30">
 </head>
 <body>
   <div class="brand-wall" aria-hidden="true">
@@ -41,7 +41,27 @@
       <section class="menu-panel" id="hacer-menu">
         <div class="ai-heading"><span class="ai-icon">🍲</span><div><strong>Hacer menú con IA</strong><small>Planifica comidas y cenas y crea la lista de compra.</small></div></div>
         <label for="menuPrompt">¿Para cuántas personas y qué preferencias tienes?</label>
-        <textarea id="menuPrompt" rows="3" placeholder="Ej. 2 adultos y 2 niños, menú económico, recetas gallegas, sin pescado, comidas y cenas."></textarea>
+        <textarea id="menuPrompt" rows="3" placeholder="Ej. 2 adultos y 2 niños, menú económico, recetas gallegas, comidas y cenas."></textarea>
+        <div class="menu-preferences">
+          <h4>Personaliza tu alimentación</h4>
+          <label for="menuDiet">Tipo de alimentación</label>
+          <select id="menuDiet"><option value="omnívora">De todo (omnívora)</option><option value="vegetariana">Vegetariana (sin carne ni pescado)</option><option value="vegana">Vegana (sin productos animales)</option><option value="pescetariana">Pescetariana (sin carne)</option></select>
+          <label for="menuVegetables">Verduras</label>
+          <select id="menuVegetables"><option value="normales">Incluir verduras variadas</option><option value="muchas">Quiero bastantes verduras</option><option value="pocas">Prefiero pocas verduras</option><option value="ninguna">No quiero verduras</option></select>
+          <label for="menuProteins">Carnes y proteínas que prefieres (puedes elegir varias)</label>
+          <div class="menu-protein-options">
+            <label><input type="checkbox" name="menuProtein" value="pollo"> Pollo</label>
+            <label><input type="checkbox" name="menuProtein" value="otras carnes"> Otras carnes</label>
+            <label><input type="checkbox" name="menuProtein" value="pescado"> Pescado</label>
+            <label><input type="checkbox" name="menuProtein" value="huevos y lácteos"> Huevos y lácteos</label>
+            <label><input type="checkbox" name="menuProtein" value="legumbres y tofu"> Legumbres y tofu</label>
+          </div>
+          <label for="menuAllergies">Alergias o intolerancias (separadas por comas)</label>
+          <input id="menuAllergies" type="text" maxlength="300" placeholder="Ej. cacahuetes, marisco, gluten, lactosa">
+          <p class="allergy-warning">Importante: las recetas generadas no garantizan ausencia total de alérgenos. Comprueba siempre etiquetas, trazas y contaminación cruzada con el fabricante o profesional sanitario.</p>
+          <label for="menuAvoid">Ingredientes o alimentos que no quieres</label>
+          <input id="menuAvoid" type="text" maxlength="300" placeholder="Ej. champiñones, cebolla, cerdo">
+        </div>
         <button id="menuBtn" class="primary-btn">Crear menú semanal</button>
         <p id="menuStatus" class="helper-status" aria-live="polite">La conexión con la IA se comprobará al crear el menú.</p>
         <div id="menuResults" class="menu-results hidden"></div>
@@ -72,6 +92,6 @@
   </main>
   <nav class="bottom-nav" aria-label="Navegación principal"><a href="#inicio" class="bottom-nav-link"><span>⌂</span><small>Inicio</small></a><a href="#hacer-menu" class="bottom-nav-link"><span>🍲</span><small>Menús</small></a><a href="#lista" class="bottom-nav-link"><span>🛒</span><small>Cesta</small></a><a href="#supermercados" class="bottom-nav-link"><span>🏪</span><small>Tiendas</small></a></nav>
   <footer><span class="brand small"><span class="brand-mark">C</span> COLLOEXPRES</span><span>Prototipo inicial · España y Portugal</span></footer>
-  <script src="app.js?v=30"></script>
+  <script src="app.js?v=31"></script>
 </body>
 </html>
