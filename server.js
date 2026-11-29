@@ -95,7 +95,7 @@ app.post("/api/compare-prices", async (req, res) => {
     if(!outputText)return res.status(502).json({error:"La búsqueda no devolvió resultados estructurados."});
     let parsed;
     try {
-      const cleaned = outputText.trim().replace(/^```(?:json)?\\s*/i, "").replace(/\\s*```$/, "");
+      const cleaned = outputText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
       const first = cleaned.indexOf("{");
       const last = cleaned.lastIndexOf("}");
       if (first < 0 || last <= first) throw new Error("La respuesta no contiene un objeto JSON.");
