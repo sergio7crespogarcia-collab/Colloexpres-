@@ -78,6 +78,7 @@ app.post("/api/compare-prices", async (req, res) => {
     const postalCode = typeof req.body?.postalCode === "string" ? req.body.postalCode.trim() : "";
     const products = Array.isArray(req.body?.products) ? req.body.products.slice(0, 30).map(p => ({name:String(p?.name || "").trim().slice(0,160)})).filter(p => p.name) : [];
     const stores = Array.isArray(req.body?.stores) ? req.body.stores.slice(0, 12).map(s => String(s).trim()).filter(Boolean) : [];
+    const radiusKm = Number.isInteger(Number(req.body?.radiusKm)) ? Math.min(30, Math.max(1, Number(req.body.radiusKm))) : 20;
     if (!/^\d{5}$/.test(postalCode)) return res.status(400).json({error:"Introduce un código postal español de 5 cifras."});
     if (!products.length) return res.status(400).json({error:"Tu cesta no tiene productos pendientes."});
     if (!stores.length) return res.status(400).json({error:"Selecciona al menos un supermercado."});
@@ -86,7 +87,7 @@ app.post("/api/compare-prices", async (req, res) => {
     const prompt = "Busca en Internet precios publicados AHORA para esta cesta en España. Código postal: " + postalCode + ". Supermercados: " + stores.join(", ") + ". Productos: " + JSON.stringify(products) + ". Para cada combinación busca una página pública del supermercado o fuente fiable con precio vigente y formato. Devuelve SOLO JSON: {\"stores\":[{\"name\":\"supermercado\",\"products\":[{\"requested_product\":\"producto solicitado\",\"matched_product\":\"producto localizado o vacío\",\"price\":1.23,\"unit\":\"formato publicado\",\"status\":\"found|not_found|uncertain\",\"offer\":false,\"source_url\":\"URL específica del precio\",\"source_title\":\"título\",\"notes\":\"coincidencia, zona o disponibilidad\"}]}]}. Nunca inventes ni estimes precios. Si no hay precio explícito y vigente usa price:null y status:not_found. Si no se confirma vigencia usa status:uncertain y price:null. No confundas tamaños, marcas o cantidades. source_url debe ser la página específica, nunca una búsqueda genérica. Incluye todos los productos y tiendas solicitados.";
     const upstream = await fetch(API_URL, {
       method:"POST",headers:{"Authorization":"Bearer " + process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({model:MODEL,tools:[{type:"web_search",search_context_size:"high",user_location:{type:"approximate",country:"ES",city:"Marín",region:"Galicia",timezone:"Europe/Madrid"}}],tool_choice:"required",input:prompt,text:{format:{type:"json_object"}},max_output_tokens:7000})
+      body:JSON.stringify({model:MODEL,tools:[{type:"web_search",search_context_size:"high",user_location:{type:"approximate",country:"ES",timezone:"Europe/Madrid"}}],tool_choice:"required",input:prompt,text:{format:{type:"json_object"}},max_output_tokens:7000})
     });
     const payload=await upstream.json();
     if(!upstream.ok)return res.status(502).json({error:friendlyAIError(payload,"No se pudo completar la búsqueda web. Comprueba el acceso de la API a la búsqueda web.")});
@@ -101,9 +102,9 @@ app.post("/api/compare-prices", async (req, res) => {
         return {requested_product:String(row.requested_product||"").slice(0,160),matched_product:String(row.matched_product||"").slice(0,180),price,currency:"EUR",unit:String(row.unit||"").slice(0,100),status:price===null?(status==="found"?"uncertain":status):"found",offer:Boolean(row.offer),source_url:price===null?"":String(row.source_url).slice(0,1000),source_title:String(row.source_title||"").slice(0,180),published_at:String(row.published_at||"").slice(0,80),notes:String(row.notes||"").slice(0,300)};
       });
       const priced=rows.filter(x=>x.price!==null);
-      return {name:String(store.name||"Supermercado").slice(0,80),products:rows,total:Math.round(priced.reduce((sum,x)=>sum+x.price,0)*100)/100,priced_count:priced.length,missing_count:rows.length-priced.length};
+      return {name:String(store.name||"Supermercado").slice(0,80),address:String(store.address||"").slice(0,220),distance_km:typeof store.distance_km==="number"&&Number.isFinite(store.distance_km)&&store.distance_km>=0&&store.distance_km<=radiusKm?Math.round(store.distance_km*10)/10:null,products:rows,total:Math.round(priced.reduce((sum,x)=>sum+x.price,0)*100)/100,priced_count:priced.length,missing_count:rows.length-priced.length};
     });
-    return res.json({postalCode,checkedAt,stores:normalizedStores,disclaimer:"Precios localizados en páginas públicas durante esta búsqueda. Pueden variar por tienda, disponibilidad, cuenta o condiciones de entrega; comprueba la fuente antes de comprar."});
+    return res.json({postalCode,radiusKm,checkedAt,stores:normalizedStores,disclaimer:"El precio puede variar según la tienda. Los precios mostrados proceden de las fuentes enlazadas y pueden cambiar por disponibilidad o condiciones de compra; comprueba la fuente antes de comprar. Las distancias son orientativas cuando se han podido verificar."});
   }catch(err){console.error("Price comparison failed:",err.message);return res.status(500).json({error:"No se pudo comparar la cesta. Inténtalo de nuevo."});}
 });
 
