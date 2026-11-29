@@ -1180,3 +1180,13 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .day-editor .day-save-btn{width:100%}
 .day-editor .day-cancel-btn{justify-self:start}
 @media(max-width:520px){.store-product-list li{align-items:flex-start;flex-direction:column;gap:6px}}
+
+/* Código postal y comparador con búsqueda web */
+.postal-code-panel{margin:18px 0;padding:16px;background:#f5f8f3;border:1px solid var(--line);border-radius:14px}
+.postal-code-panel>label{display:block;font-weight:800;margin-bottom:8px}
+.postal-code-row{display:flex;gap:9px;flex-wrap:wrap}
+.postal-code-row input{flex:1;min-width:130px;padding:12px;border:1px solid #dce5db;border-radius:9px;font:inherit;background:#fff}
+.postal-code-row button{padding:11px 15px;border:0;border-radius:9px;background:#e2eddf;color:#174b35;font-weight:800}
+.store-price{font-weight:850;font-size:20px;margin:8px 0}
+.store-product-list li{align-items:flex-start;flex-direction:column}
+.store-product-list small{color:var(--muted);line-height:1.4}
