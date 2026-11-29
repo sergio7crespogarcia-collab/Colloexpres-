@@ -226,17 +226,15 @@ $("menuBtn").addEventListener("click", async () => {
   const basket=page("Cesta de la compra","Añade productos y organiza tu lista.");
   const menuPage=page("Hacer menú","Crea ideas de comidas con ayuda de la IA.");
   const comparePage=page("Comparación de supermercados","DIA · Eroski · Gadis · Familia y más.");
-  const cameraPage=page("Cámara y marcas","Fotografía productos y compara sus formatos y precios.");
   const flyersPage=page("Folletos y ofertas","Consulta los catálogos vigentes de supermercados en Vigo y alrededores.");
   flyersPage.insertAdjacentHTML("beforeend",'<section class="flyers-panel"><p class="helper-status">Consulta folletos y promociones recientes de Carrefour, Lidl, Aldi, DIA, Eroski, Froiz, Gadis, Alcampo y otras cadenas. Las fechas y la disponibilidad pueden variar según la tienda.</p><a class="flyer-main-link" href="https://quecomprar.org/ofertas/vigo/" target="_blank" rel="noopener noreferrer"><span>📍</span><span><strong>Ofertas actuales en Vigo</strong><small>Folletos, productos y fechas de validez por supermercado</small></span><b>↗</b></a><a class="flyer-link" href="https://www.kimbino.es/ciudad/vigo/categoria/supermercados/" target="_blank" rel="noopener noreferrer"><span>📰</span><span><strong>Todos los folletos en Kimbino</strong><small>Catálogos de supermercados y tiendas en Vigo</small></span><b>↗</b></a><a class="flyer-link" href="https://www.ofertero.es/ofertas/vigo/supermercados/" target="_blank" rel="noopener noreferrer"><span>🏷️</span><span><strong>Más catálogos y promociones</strong><small>Otra recopilación de folletos vigentes en Vigo</small></span><b>↗</b></a><p class="flyer-note">Los enlaces abren páginas externas. COLLOEXPRES no controla sus publicaciones ni garantiza que cada oferta siga disponible; comprueba siempre la fecha y las condiciones del folleto.</p></section>');
-  cameraPage.insertAdjacentHTML("beforeend",'<section class="camera-panel" id="cameraPanel"><div class="camera-intro"><span class="camera-emoji">📸🍎</span><div><h3>Foto del producto</h3><p>Saca una foto y COLLOEXPRES lo analizará automáticamente.</p></div></div><label class="camera-pick" for="productPhoto">📷 HACER FOTO DEL PRODUCTO</label><input id="productPhoto" type="file" accept="image/*" capture="environment" class="camera-input"><img id="photoPreview" class="photo-preview hidden" alt="Foto del producto"><div id="brandResult" class="camera-result" aria-live="polite">Haz una foto para empezar. No necesitas escribir nada.</div><p class="safety-note">La foto solo permite revisar señales visibles. No detecta bacterias ni puede garantizar que un alimento sea seguro. Si hay dudas, no lo consumas.</p></section>');
   menuPage.append(menu);
   weekly.append(ai);
   basket.append(add,list,compareRow);
   comparePage.append(retailers,results);
   if(hero)hero.remove();
   workspace.remove();
-  const pages=[home,menuPage,weekly,comparePage,basket,cameraPage,flyersPage];
+  const pages=[home,menuPage,weekly,comparePage,basket,flyersPage];
   const book=document.createElement("div");book.className="book-view";
   const frame=document.createElement("div");frame.className="book-frame";
   pages.forEach((p,i)=>{
@@ -274,7 +272,7 @@ $("menuBtn").addEventListener("click", async () => {
   });
   controls.querySelector(".book-home").addEventListener("click",()=>show(0));
   // La barra inferior permanece visible y navega entre las páginas del libro.
-  const bottomDestinations={"#inicio":0,"#hacer-menu":1,"#supermercados":3,"#lista":4,"#camera":5,"#folletos":6};
+  const bottomDestinations={"#inicio":0,"#hacer-menu":1,"#supermercados":3,"#lista":4,"#folletos":5};
   document.querySelectorAll(".bottom-nav-link").forEach(link=>link.addEventListener("click",event=>{
     const destination=bottomDestinations[link.getAttribute("href")];
     if(destination===undefined)return;
@@ -291,36 +289,6 @@ $("menuBtn").addEventListener("click", async () => {
   // La comparación vive en su propia página: mostrarla tras generar los resultados.
   const compareButton=document.getElementById("compareBtn");
   if(compareButton)compareButton.addEventListener("click",()=>{if(items.length)show(3);});
-  const photo=document.getElementById("productPhoto"),preview=document.getElementById("photoPreview"),brandResult=document.getElementById("brandResult");
-  photo.addEventListener("change",async()=>{
-    const file=photo.files&&photo.files[0];if(!file)return;
-    brandResult.textContent="Preparando la foto…";
-    try{
-      const image=await createImageBitmap(file);
-      const scale=Math.min(1,1600/Math.max(image.width,image.height));
-      const canvas=document.createElement("canvas");canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
-      canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.82));
-      if(!blob)throw new Error("No se pudo preparar la foto.");
-      const url=URL.createObjectURL(blob);if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);preview.src=url;preview.dataset.url=url;preview.classList.remove("hidden");
-      brandResult.textContent="Analizando el producto…";
-      const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("No se pudo leer la foto."));reader.readAsDataURL(blob);});
-      const response=await fetch("/api/analyze-product",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:base64,mimeType:"image/jpeg"})});
-      const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo analizar la foto.");
-      const status=data.condition==="aparentemente_bien"?"Aparentemente bien (solo por fuera)":data.condition==="señales_de_alerta"?"Señales de alerta visibles":"No se puede determinar";
-      brandResult.replaceChildren();
-      const heading=document.createElement("h3");heading.textContent=status;brandResult.append(heading);
-      const product=document.createElement("p");product.textContent="Producto: "+data.product+" · Marca: "+data.brand;brandResult.append(product);
-      if(data.visible_signs&&data.visible_signs.length){const ul=document.createElement("ul");data.visible_signs.forEach(sign=>{const li=document.createElement("li");li.textContent=sign;ul.append(li);});brandResult.append(ul);}
-      const advice=document.createElement("p");advice.textContent=data.advice;brandResult.append(advice);
-      if(data.condition==="no_determinado"||data.condition==="señales_de_alerta"){
-        const warning=document.createElement("p");warning.className="safety-warning";
-        warning.textContent=data.condition==="no_determinado"?"⚠️ No estoy segura del estado de este producto. La foto no permite confirmarlo. Revisa la fecha, el envase y su conservación. Si tienes dudas, no lo compres ni lo consumas.":"⚠️ He detectado posibles señales de deterioro. No lo compres ni lo consumas si observas estos daños.";
-        brandResult.append(warning);
-      }
-      const price=document.createElement("p");price.className="price-unavailable";price.textContent=data.price_message||"Precio no disponible";brandResult.append(price);
-    }catch(error){brandResult.textContent=error.message;}
-  });
 })();
 
 /* Planificador: calendario del móvil, recordatorio de compra y recetas en YouTube */
@@ -527,13 +495,13 @@ $("menuBtn").addEventListener("click", async () => {
       .catch(error=>{pending.remove();say(error.message);setPepaActivity("error",error.message);})
       .finally(()=>{send.disabled=false;send.textContent="Enviar";input.focus();});
   }
-  const pages={"inicio":"0","portada":"0","hacer menú":"1","menú":"1","menú semanal":"2","planificador":"2","comparación":"3","supermercados":"3","cesta":"4","lista":"4","compra":"4","cámara":"5","folletos":"6","ofertas":"6"};
+  const pages={"inicio":"0","portada":"0","hacer menú":"1","menú":"1","menú semanal":"2","planificador":"2","comparación":"3","supermercados":"3","cesta":"4","lista":"4","compra":"4","folletos":"6","ofertas":"6"};
   function say(text,who="bot"){const p=document.createElement("p");p.className="pepa-bubble "+(who==="user"?"pepa-user":"pepa-bot");p.textContent=text;messages.append(p);messages.scrollTop=messages.scrollHeight;}
   function goPage(destination){const bookPage=document.querySelector('.book-page[data-page="'+destination+'"]');if(bookPage){const n=Number(destination);document.querySelectorAll(".book-page").forEach((p,i)=>{p.classList.toggle("active-page",i===n);p.setAttribute("aria-hidden",i===n?"false":"true");});const count=document.querySelector(".book-page-count");if(count)count.textContent=(n+1)+" / "+document.querySelectorAll(".book-page").length;const prev=document.querySelector(".book-prev"),next=document.querySelector(".book-next");if(prev)prev.disabled=n===0;if(next)next.disabled=n===document.querySelectorAll(".book-page").length-1;return true;}const section=document.getElementById(String(destination));if(section){section.scrollIntoView({behavior:"smooth",block:"start"});return true;}return false;}
   function addProducts(products){let count=0;(products||[]).slice(0,35).forEach(item=>{const name=typeof item==="string"?item:[item.quantity,item.name,item.size].filter(Boolean).join(" ").trim();if(name){items.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name,done:false});count++;}});render();return count;}
   async function handleAction(data){
     const action=data.action||"none",params=data.parameters||{};
-    if(action==="navigate"){const key=String(params.page||"").toLowerCase();const destination=pages[key];if(!destination)return "No reconozco esa sección. Puedo abrir hacer menú, menú semanal, supermercados, cesta o cámara.";setPepaActivity("working","Abriendo la sección "+key+"…");if(!goPage(destination))return "No encuentro esa sección en esta versión de la app.";return "He abierto "+key+".";}
+    if(action==="navigate"){const key=String(params.page||"").toLowerCase();const destination=pages[key];if(!destination)return "No reconozco esa sección. Puedo abrir hacer menú, menú semanal, supermercados, cesta o folletos.";setPepaActivity("working","Abriendo la sección "+key+"…");if(!goPage(destination))return "No encuentro esa sección en esta versión de la app.";return "He abierto "+key+".";}
     if(action==="add_items"){setPepaActivity("working","Añadiendo los productos a tu cesta…");const count=addProducts(params.items||[]);if(count)goPage("4");return count?"He añadido "+count+" productos a tu cesta.":"No recibí productos para añadir.";}
     if(action==="generate_menu"){const prompt=String(params.prompt||"");if(!prompt)return "Dime para cuántas personas y qué preferencias tienes.";setPepaActivity("working","Abriendo el planificador y preparando tu menú…");goPage("1");const field=document.getElementById("menuPrompt");if(field)field.value=prompt;const btn=document.getElementById("menuBtn");if(btn)btn.click();return "He iniciado la preparación del menú. Lo verás en Hacer menú.";}
     if(action==="show_youtube"){const query=String(params.query||"");if(!query)return "Dime qué receta quieres ver.";window.colloexpresLastRecipe=query;const url="https://www.youtube.com/results?search_query="+encodeURIComponent(query+" receta paso a paso");setPepaActivity("done","He preparado la búsqueda de recetas. Pulsa el enlace para abrirla.",url);activityLink.textContent="Abrir YouTube";return "He preparado YouTube con recetas de "+query+". Pulsa el enlace para abrirlo.";}
