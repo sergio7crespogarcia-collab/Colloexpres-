@@ -39,12 +39,14 @@ function getSavedPostalCode(){try{return localStorage.getItem("colloexpres-posta
 function setPostalCodeStatus(message){const el=$("postalCodeStatus");if(el)el.textContent=message;}
 function renderPriceResults(data){
  const root=$("storeResults");root.innerHTML="";
- (data.stores||[]).forEach(store=>{
-  const card=document.createElement("article");card.className="store-card";
-  const title=document.createElement("div");title.className="store-name";title.textContent=store.name;
-  const location=document.createElement("div");location.className="store-meta";location.textContent=[store.address,typeof store.distance_km==="number"?"A "+store.distance_km+" km":"Distancia no verificada"].filter(Boolean).join(" · ");
-  const total=document.createElement("div");total.className="store-price";total.textContent=store.priced_count===0?"Total no disponible":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(store.total);
-  const meta=document.createElement("div");meta.className="store-meta";meta.textContent=store.priced_count+" de "+store.products.length+" productos con precio · "+store.missing_count+" sin precio";
+ (data.stores||[]).forEach((store,index)=>{
+  const card=document.createElement("details");card.className="store-card";card.open=false;
+  const heading=document.createElement("summary");heading.className="store-summary";
+  const title=document.createElement("strong");title.className="store-name";title.textContent=store.name;
+  const total=document.createElement("span");total.className="store-price";total.textContent=store.priced_count===0?"Total no disponible":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(store.total);
+  const count=document.createElement("small");count.className="store-meta";count.textContent=store.priced_count+" de "+store.products.length+" productos con precio · "+store.missing_count+" sin precio";
+  heading.append(title,total,count);card.append(heading);
+  const location=document.createElement("div");location.className="store-meta";location.textContent=[store.address,typeof store.distance_km==="number"?"A "+store.distance_km+" km":"Distancia no verificada"].filter(Boolean).join(" · ");card.append(location);
   const list=document.createElement("ul");list.className="store-product-list";
   (store.products||[]).forEach(product=>{
    const li=document.createElement("li"),info=document.createElement("span");
@@ -53,7 +55,7 @@ function renderPriceResults(data){
    if(product.source_url){const a=document.createElement("a");a.href=product.source_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Fuente: "+(product.source_title||"ver precio");li.append(a);}
    if(product.notes){const note=document.createElement("small");note.textContent=product.notes;li.append(note);}list.append(li);
   });
-  card.append(title,location,total,meta,list);root.append(card);
+  card.append(list);root.append(card);
  });
  $("savingCard").textContent="Código postal "+data.postalCode+" · Radio: "+(data.radiusKm||20)+" km · Consulta: "+new Date(data.checkedAt).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})+". El total suma solo los precios encontrados.";
  const foot=document.querySelector(".result-foot");if(foot)foot.textContent=data.disclaimer||"Comprueba el precio y la disponibilidad en la tienda antes de comprar.";
