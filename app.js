@@ -43,14 +43,15 @@ function renderPriceResults(data){
   const card=document.createElement("details");card.className="store-card";card.open=false;
   const heading=document.createElement("summary");heading.className="store-summary";
   const title=document.createElement("strong");title.className="store-name";title.textContent=store.name;
-  const total=document.createElement("span");total.className="store-price";total.textContent=store.priced_count===0?"Total no disponible":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(store.total);
+  const hasReferencePrices=(store.products||[]).some(product=>product.price!==null&&product.price_scope==="online_reference");
+  const total=document.createElement("span");total.className="store-price";total.textContent=store.priced_count===0?"Total no disponible":(hasReferencePrices?"Total online de referencia: ":"Total local: ")+new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(store.total);
   const count=document.createElement("small");count.className="store-meta";count.textContent=store.priced_count+" de "+store.products.length+" productos con precio · "+store.missing_count+" sin precio";
   heading.append(title,total,count);card.append(heading);
   const location=document.createElement("div");location.className="store-meta";location.textContent=[store.address,typeof store.distance_km==="number"?"A "+store.distance_km+" km":"Distancia no verificada"].filter(Boolean).join(" · ");card.append(location);
   const list=document.createElement("ul");list.className="store-product-list";
   (store.products||[]).forEach(product=>{
    const li=document.createElement("li"),info=document.createElement("span");
-   info.textContent=product.requested_product+": "+(product.price===null?"Precio no localizado":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(product.price))+(product.unit?" · "+product.unit:"")+(product.offer?" · Oferta":"")+(product.published_at?" · Publicado/actualizado: "+product.published_at:" · Fecha de publicación no indicada");
+   info.textContent=product.requested_product+": "+(product.price===null?"Precio no localizado":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(product.price))+(product.unit?" · "+product.unit:"")+(product.offer?" · Oferta":"")+(product.price!==null&&product.price_scope==="online_reference"?" · Precio online de referencia; no confirmado en tienda local":"")+(product.published_at?" · Publicado/actualizado: "+product.published_at:" · Fecha de publicación no indicada");
    li.append(info);
    if(product.source_url){const a=document.createElement("a");a.href=product.source_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Fuente: "+(product.source_title||"ver precio");li.append(a);}
    if(product.notes){const note=document.createElement("small");note.textContent=product.notes;li.append(note);}list.append(li);
