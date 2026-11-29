@@ -1202,3 +1202,9 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 
 .day-replace-btn{display:block;width:100%;margin-top:9px;padding:12px 14px;border:1px solid #9ab99e;border-radius:10px;background:#f0f7ec;color:#075b31;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
 .day-replace-btn:disabled{opacity:.6;cursor:wait}
+
+
+/* Pepa temporalmente desactivada: pendiente de actualización */
+.pepa-panel{display:block!important;position:fixed!important;right:12px!important;bottom:12px!important;width:min(310px,calc(100vw - 24px));height:auto!important;pointer-events:none!important}
+.pepa-panel .pepa-launcher,.pepa-chat,.home-pepa{display:none!important}
+.pepa-panel::after{content:"Pepa está temporalmente desactivada. Actualización pendiente.";display:block;padding:12px 15px;border:1px solid #e4c77a;border-radius:14px;background:#fff7df;color:#654b16;box-shadow:0 5px 18px #123b3220;font:700 13px/1.45 'DM Sans',sans-serif;text-align:center}
