@@ -192,10 +192,10 @@ app.post("/api/pepa", async (req, res) => {
     const weeklyMenu = Array.isArray(req.body?.weekly_menu) ? req.body.weekly_menu.slice(0,14).map(d => ({day:String(d.day||"").slice(0,40),meals:Array.isArray(d.meals)?d.meals.slice(0,4).map(x=>String(x).slice(0,180)):[]})) : [];
     const page = String(req.body?.page || "0").slice(0,2);
     // Aísla cada petición por tema para impedir cambios espontáneos de menú a música.
-    const normalizedMessage = message.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
-    const menuIntent = /\\b(menu|menus|comida|cena|desayuno|plan semanal|planificar comidas|recetas)\\b/.test(normalizedMessage);
-    const musicIntent = /\\b(musica|cancion|canciones|spotify|artista|album|playlist|lista de reproduccion)\\b/.test(normalizedMessage);
-    const shoppingIntent = /\\b(compra|comprar|cesta|lista de la compra|anade|anadir|agrega|agregar|producto|productos)\\b/.test(normalizedMessage);
+    const normalizedMessage = message.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const menuIntent = /\b(menu|menus|comida|cena|desayuno|plan semanal|planificar comidas|recetas)\b/.test(normalizedMessage);
+    const musicIntent = /\b(musica|cancion|canciones|spotify|artista|album|playlist|lista de reproduccion)\b/.test(normalizedMessage);
+    const shoppingIntent = /\b(compra|comprar|cesta|lista de la compra|anade|anadir|agrega|agregar|producto|productos)\b/.test(normalizedMessage);
     const topic = menuIntent && !musicIntent ? "menu" : musicIntent && !menuIntent ? "music" : shoppingIntent && !menuIntent && !musicIntent ? "shopping" : "general";
     const scopedContext = {message, current_page:page};
     if (topic === "shopping") scopedContext.shopping_list = contextItems;
