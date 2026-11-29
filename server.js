@@ -386,7 +386,14 @@ app.post("/api/generate-menu", async (req, res) => {
     const payload = await upstream.json();
     if (!upstream.ok) {
       const message = friendlyAIError(payload, "El proveedor de IA devolvió un error.");
-      if (/se quedó sin saldo|sin crédito|billing|insufficient_quota/i.test(message + " " + String(payload?.error?.code || ""))) return res.json(buildFreeMenu(prompt));
+      if (/se quedó sin saldo|sin crédito|billing|insufficient_quota/i.test(message + " " + String(payload?.error?.code || ""))) {
+        const restricted = /tipo de alimentación:\s*(vegetariana|vegana|pescetariana)|verduras:\s*(muchas|pocas|ninguna)/i.test(prompt)
+          || !/alergias o intolerancias declaradas:\s*ninguna indicada/i.test(prompt)
+          || !/alimentos que no quiere:\s*ninguno indicado/i.test(prompt)
+          || !/proteínas preferidas:\s*sin preferencia especial/i.test(prompt);
+        if (restricted) return res.status(503).json({ error: "La IA no tiene saldo disponible y no podemos garantizar un menú que respete tus alergias o preferencias. Inténtalo cuando vuelva a estar activa." });
+        return res.json(buildFreeMenu(prompt));
+      }
       return res.status(502).json({ error: message });
     }
     const outputText = (payload.output || []).flatMap(part => part.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\n");
