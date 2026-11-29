@@ -119,7 +119,16 @@ if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.se
 render();
 
 $("menuBtn").addEventListener("click", async () => {
-  const prompt=$("menuPrompt").value.trim(), button=$("menuBtn"), status=$("menuStatus"), output=$("menuResults");
+  const button=$("menuBtn"), status=$("menuStatus"), output=$("menuResults");
+  const proteins=Array.from(document.querySelectorAll('input[name="menuProtein"]:checked')).map(input=>input.value);
+  const preferences=[
+    "Tipo de alimentación: "+$("menuDiet").value,
+    "Verduras: "+$("menuVegetables").value,
+    "Proteínas preferidas: "+(proteins.length?proteins.join(", "):"sin preferencia especial"),
+    "Alergias o intolerancias declaradas: "+($("menuAllergies").value.trim()||"ninguna indicada"),
+    "Alimentos que no quiere: "+($("menuAvoid").value.trim()||"ninguno indicado")
+  ].join(". ");
+  const prompt=[$("menuPrompt").value.trim(),preferences].filter(Boolean).join(". ");
   if(!prompt){status.textContent="Indica cuántas personas y tus preferencias.";return;}
   button.disabled=true;status.textContent="Preparando tu menú semanal…";output.classList.add("hidden");output.innerHTML="";
   try{
