@@ -420,7 +420,7 @@ app.post("/api/generate-menu", async (req, res) => {
     console.error("Menu generation failed:", err.message);
     return res.status(500).json({ error: "No se pudo generar el menú. Inténtalo de nuevo." });
   }
-}
+});
 
 
 /* Pepa: asistente de COLLOEXPRES con acciones limitadas y confirmadas por el usuario */
