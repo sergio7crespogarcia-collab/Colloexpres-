@@ -129,8 +129,12 @@ $("menuBtn").addEventListener("click", async () => {
     (data.days||[]).forEach((day,index)=>{
       const card=document.createElement("article");card.className="day-card";
       const h=document.createElement("h4");h.textContent=day.day||("Día "+(index+1));
-      const lunch=document.createElement("p");lunch.className="day-lunch";lunch.textContent="Comida: "+(day.lunch||"Por definir");
-      const dinner=document.createElement("p");dinner.className="day-dinner";dinner.textContent="Cena: "+(day.dinner||"Por definir");
+      const calorieText=value=>Number.isInteger(value)?" · ≈ "+value+" kcal/ración":" · Calorías no disponibles";
+      const lunch=document.createElement("p");lunch.className="day-lunch";lunch.textContent="Comida: "+(day.lunch||"Por definir")+calorieText(day.lunch_kcal);
+      const dinner=document.createElement("p");dinner.className="day-dinner";dinner.textContent="Cena: "+(day.dinner||"Por definir")+calorieText(day.dinner_kcal);
+      const daily=document.createElement("p");daily.className="day-calories";
+      const updateDailyCalories=()=>{day.daily_kcal=Number.isInteger(day.lunch_kcal)&&Number.isInteger(day.dinner_kcal)?day.lunch_kcal+day.dinner_kcal:null;daily.textContent=day.daily_kcal===null?"Subtotal comida + cena: estimación no disponible":"Subtotal comida + cena: ≈ "+day.daily_kcal+" kcal/persona";};
+      updateDailyCalories();
       const edit=document.createElement("button");edit.type="button";edit.className="day-edit-btn";edit.textContent="✏️ Modificar este día";
       const editor=document.createElement("div");editor.className="day-editor hidden";
       const lunchLabel=document.createElement("label");lunchLabel.textContent="Comida";
@@ -141,9 +145,17 @@ $("menuBtn").addEventListener("click", async () => {
       const cancel=document.createElement("button");cancel.type="button";cancel.className="text-button day-cancel-btn";cancel.textContent="Cancelar";
       editor.append(lunchLabel,lunchInput,dinnerLabel,dinnerInput,save,cancel);
       edit.addEventListener("click",()=>{lunchInput.value=lunch.textContent.replace(/^Comida:\s*/,"");dinnerInput.value=dinner.textContent.replace(/^Cena:\s*/,"");editor.classList.remove("hidden");edit.classList.add("hidden");});
-      save.addEventListener("click",()=>{lunch.textContent="Comida: "+(lunchInput.value.trim()||"Por definir");dinner.textContent="Cena: "+(dinnerInput.value.trim()||"Por definir");editor.classList.add("hidden");edit.classList.remove("hidden");});
+      save.addEventListener("click",()=>{
+        const nextLunch=lunchInput.value.trim()||"Por definir",nextDinner=dinnerInput.value.trim()||"Por definir";
+        if(nextLunch!==(day.lunch||"Por definir"))day.lunch_kcal=null;
+        if(nextDinner!==(day.dinner||"Por definir"))day.dinner_kcal=null;
+        day.lunch=nextLunch;day.dinner=nextDinner;
+        lunch.textContent="Comida: "+nextLunch+calorieText(day.lunch_kcal);
+        dinner.textContent="Cena: "+nextDinner+calorieText(day.dinner_kcal);
+        updateDailyCalories();editor.classList.add("hidden");edit.classList.remove("hidden");
+      });
       cancel.addEventListener("click",()=>{editor.classList.add("hidden");edit.classList.remove("hidden");});
-      card.append(h,lunch,dinner,edit,editor);output.append(card);
+      card.append(h,lunch,dinner,daily,edit,editor);output.append(card);
     });
     const listTitle=document.createElement("h4");listTitle.textContent="Lista de ingredientes";output.append(listTitle);
     const ul=document.createElement("ul");
