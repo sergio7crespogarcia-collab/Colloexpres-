@@ -1248,3 +1248,15 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .online-disclaimer{margin:16px 0 0;color:#4e6d57;font-size:12px;line-height:1.5}
 @media(min-width:520px){.online-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.bottom-nav-link small{font-size:10px}}
+
+/* Shopping list handoff to every retailer */
+.online-controls select{flex:1;min-width:0;border:1px solid #dce5db;border-radius:11px;padding:13px;background:#fff;font:inherit;color:var(--ink)}
+.online-controls .primary-btn{white-space:nowrap}
+.online-basket-tools{margin-top:16px;padding:16px;background:#f5f8f3;border:1px solid var(--line);border-radius:14px}
+.online-basket-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:13px}
+.online-product-list{list-style:none;padding:0;margin:0}
+.online-product-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e5e9e2;font-size:13px}
+.online-product-list li span{min-width:0;overflow-wrap:anywhere}
+.online-product-list a{flex-shrink:0;color:var(--green2);font-weight:700;text-decoration:none;font-size:12px}
+.online-product-list a:hover{text-decoration:underline}
+@media(max-width:650px){.online-controls{flex-direction:column}.online-controls .primary-btn{width:100%}.online-product-list li{align-items:flex-start;flex-direction:column;gap:5px}}
