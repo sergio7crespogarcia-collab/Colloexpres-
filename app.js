@@ -118,7 +118,7 @@ function renderOnlineBasket(){
   li.append(name,link);list.append(li);
  });
  onlineBasketTools.append(list);
- const note=document.createElement("p");note.className="helper-status";note.textContent="En Amazon se abre la búsqueda directa. En las demás tiendas se abre una búsqueda web limitada al dominio de la tienda; comprueba el producto y la disponibilidad antes de añadirlo al carrito.";
+ const note=document.createElement("p");note.className="helper-status";note.textContent="La lista se copia para pegarla en la tienda elegida. Debajo tienes un enlace de búsqueda por producto; revisa cada resultado y añádelo al carrito. Las tiendas no permiten importar automáticamente esta lista desde COLLOEXPRES.";
  onlineBasketTools.append(note);
 }
 function copyOnlineList(){
@@ -130,6 +130,7 @@ function copyOnlineList(){
  else window.prompt("Copia tu lista:",content);
 }
 onlineStoreSelect?.addEventListener("change",renderOnlineBasket);
+document.querySelectorAll("[data-store-select]").forEach(button=>button.addEventListener("click",()=>{const store=button.dataset.storeSelect;if(onlineStoreSelect)onlineStoreSelect.value=store;renderOnlineBasket();copyOnlineList();onlineBasketTools?.scrollIntoView({behavior:"smooth",block:"nearest"});}));
 $("copyOnlineListBtn")?.addEventListener("click",copyOnlineList);
 
 
