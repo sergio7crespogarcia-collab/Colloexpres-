@@ -249,6 +249,7 @@ Máximo 35 productos. No incluyas precios. Si la petición no trata de compra, d
 
 
 function buildFreeMenu(prompt) {
+  if (/thermomix/i.test(String(prompt||""))) return null;
   const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const text = normalize(prompt);
   const field = label => {
@@ -349,7 +350,7 @@ app.post("/api/generate-menu", async (req, res) => {
     if (!prompt || prompt.length > 2000) return res.status(400).json({ error: "Describe el menú en un máximo de 2.000 caracteres." });
     if (!process.env.OPENAI_API_KEY) {
       const fallback = buildFreeMenu(prompt);
-      if (!fallback) return res.status(503).json({ error: "No tenemos suficientes recetas de respaldo que encajen con todas esas restricciones. No vamos a mostrarte un menú que pueda incumplirlas. Prueba a flexibilizar alguna preferencia no relacionada con alergias o intolerancias." });
+      if (!fallback) return res.status(503).json({ error: /thermomix/i.test(prompt) ? "La generación de menús Thermomix necesita la IA activa. Configura OPENAI_API_KEY en el servidor para crear recetas compatibles con tu modelo; no mostraremos un menú genérico." : "No tenemos suficientes recetas de respaldo que encajen con todas esas restricciones. No vamos a mostrarte un menú que pueda incumplirlas. Prueba a flexibilizar alguna preferencia no relacionada con alergias o intolerancias." });
       return res.json(fallback);
     }
     const varietyStyles = [
@@ -383,7 +384,7 @@ app.post("/api/generate-menu", async (req, res) => {
       const message = friendlyAIError(payload, "El proveedor de IA devolvió un error.");
       if (/se quedó sin saldo|sin crédito|billing|insufficient_quota/i.test(message + " " + String(payload?.error?.code || ""))) {
         const fallback = buildFreeMenu(prompt);
-        if (!fallback) return res.status(503).json({ error: "La IA no tiene saldo y no hay suficientes recetas de respaldo compatibles con todas tus restricciones. No vamos a mostrarte un menú que pueda incumplirlas." });
+        if (!fallback) return res.status(503).json({ error: /thermomix/i.test(prompt) ? "La IA no está disponible para crear un menú Thermomix ahora. No mostraremos recetas genéricas que puedan no ser compatibles con tu máquina." : "La IA no tiene saldo y no hay suficientes recetas de respaldo compatibles con todas tus restricciones. No vamos a mostrarte un menú que pueda incumplirlas." });
         return res.json(fallback);
       }
       return res.status(502).json({ error: message });
