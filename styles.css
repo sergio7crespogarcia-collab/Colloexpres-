@@ -2605,3 +2605,40 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     line-height: 1 !important;
   }
 }
+
+
+/* MOBILE v64 — smaller tap cards, tighter icons and labels */
+@media screen and (max-width: 900px) {
+  #inicio.home-menu > .main-menu-grid {
+    grid-template-rows: repeat(4, 62px) !important;
+    grid-auto-rows: 62px !important;
+    gap: 5px !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card {
+    height: 62px !important;
+    min-height: 62px !important;
+    max-height: 62px !important;
+    padding: 2px 4px 11px !important;
+    gap: 1px !important;
+    border-radius: 11px !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > .menu-card-icon {
+    font-size: 16px !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > strong {
+    font-size: 8px !important;
+    line-height: 1.02 !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > small {
+    font-size: 6.5px !important;
+    line-height: 1.02 !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > b {
+    width: 11px !important;
+    height: 11px !important;
+    right: 3px !important;
+    bottom: 2px !important;
+    font-size: 9px !important;
+    line-height: 11px !important;
+  }
+}
