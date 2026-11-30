@@ -2642,3 +2642,68 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     line-height: 11px !important;
   }
 }
+
+
+/* MOBILE v65 — larger home cards and remove the empty viewport-sized gap */
+@media screen and (max-width: 700px) {
+  body > main > section.home-menu#inicio {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 9px 9px 12px !important;
+    gap: 8px !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+  body > main > section.home-menu#inicio > .main-menu-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, 106px) !important;
+    grid-auto-rows: 106px !important;
+    align-content: start !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  body > main > section.home-menu#inicio > .main-menu-grid > a.main-menu-card {
+    display: flex !important;
+    width: 100% !important;
+    height: 106px !important;
+    min-height: 106px !important;
+    max-height: 106px !important;
+    min-width: 0 !important;
+    padding: 5px 6px 17px !important;
+    gap: 3px !important;
+    border-radius: 15px !important;
+    overflow: hidden !important;
+  }
+  body > main > section.home-menu#inicio > .main-menu-grid > a.main-menu-card > .menu-card-icon {
+    font-size: 24px !important;
+    line-height: 1 !important;
+  }
+  body > main > section.home-menu#inicio > .main-menu-grid > a.main-menu-card > strong {
+    font-size: 11px !important;
+    line-height: 1.08 !important;
+    max-height: 2.2em !important;
+  }
+  body > main > section.home-menu#inicio > .main-menu-grid > a.main-menu-card > small {
+    font-size: 9px !important;
+    line-height: 1.08 !important;
+    max-height: 2.2em !important;
+  }
+  body > main > section.home-menu#inicio > .main-menu-grid > a.main-menu-card > b {
+    width: 16px !important;
+    height: 16px !important;
+    right: 4px !important;
+    bottom: 3px !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+  }
+}
