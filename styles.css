@@ -1327,3 +1327,51 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 @media(max-width:600px){.home-menu .home-pepa{margin-bottom:14px}.home-pepa-portrait{width:160px;height:160px}.home-pepa-placeholder{font-size:84px}}
 
 .home-pepa-portrait .home-pepa-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;border-radius:50%}
+
+
+/* FIX portada móvil: ocho accesos en cuatro filas y desplazamiento vertical */
+@media(max-width:700px){
+  .book-page[data-page="0"]{
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    height:100%!important;
+    min-height:0!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  .book-page[data-page="0"].home-menu,
+  .book-page[data-page="0"] .home-menu{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow:visible!important;
+    gap:10px!important;
+    padding:12px 12px 24px!important;
+  }
+  .book-page[data-page="0"] .home-pepa{flex:0 0 auto!important;margin:0 auto 4px!important}
+  .book-page[data-page="0"] .home-pepa-portrait{width:clamp(118px,34vw,158px)!important;height:clamp(118px,34vw,158px)!important}
+  .book-page[data-page="0"] .home-wordmark{flex:0 0 auto!important;margin:0 auto 6px!important}
+  .book-page[data-page="0"] .main-menu-grid{
+    flex:0 0 auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:none!important;
+    grid-auto-rows:minmax(142px,auto)!important;
+    gap:9px!important;
+    margin:0 auto!important;
+  }
+  .book-page[data-page="0"] .main-menu-card{
+    height:auto!important;
+    min-height:142px!important;
+    padding:12px 8px 30px!important;
+    overflow:visible!important;
+    border-radius:22px!important;
+  }
+  .book-page[data-page="0"] .main-menu-card strong{font-size:clamp(13px,3.7vw,17px)!important}
+  .book-page[data-page="0"] .main-menu-card small{font-size:clamp(10px,2.8vw,13px)!important}
+}
