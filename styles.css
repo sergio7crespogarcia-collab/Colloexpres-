@@ -2811,3 +2811,92 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     align-items: stretch !important;
   }
 }
+
+
+/* MOBILE v67 — keep the menu cards at their current size and give Pepa the remaining space */
+@media screen and (max-width: 700px) {
+  #inicio.home-menu {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 7px 9px 10px !important;
+    gap: 5px !important;
+  }
+  #inicio.home-menu .home-pepa {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: clamp(132px, calc(100svh - 610px), 218px) !important;
+    max-height: 225px !important;
+    margin: 0 auto 2px !important;
+    padding: 4px 3px !important;
+    box-sizing: border-box !important;
+  }
+  #inicio.home-menu .home-pepa-portrait {
+    flex: 0 0 clamp(104px, 31vw, 154px) !important;
+    width: clamp(104px, 31vw, 154px) !important;
+    height: clamp(116px, 34vw, 174px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+  #inicio.home-menu .home-pepa-image {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+  }
+  #inicio.home-menu .home-pepa strong {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 13px 14px 7px !important;
+    border: 2px solid #16834c !important;
+    border-radius: 19px 19px 19px 5px !important;
+    background: #fff !important;
+    color: #075b31 !important;
+    font-size: clamp(14px, 4vw, 19px) !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    box-shadow: 0 5px 15px #075b3114 !important;
+  }
+  #inicio.home-menu .home-pepa strong::after {
+    content: "¿Qué hacemos hoy? Podemos preparar el menú, organizar la compra o buscar ofertas. ¡Tú me dices! 😊" !important;
+    display: block !important;
+    margin-top: 7px !important;
+    color: #45564b !important;
+    font-size: clamp(10px, 2.9vw, 13px) !important;
+    font-weight: 500 !important;
+    line-height: 1.28 !important;
+  }
+  #inicio.home-menu .home-pepa span {
+    display: none !important;
+  }
+  #inicio.home-menu > .home-wordmark {
+    font-size: 25px !important;
+    line-height: 1 !important;
+    margin: 0 auto 5px !important;
+  }
+  #inicio.home-menu > .main-menu-grid {
+    grid-template-rows: repeat(4, 104px) !important;
+    grid-auto-rows: 104px !important;
+    gap: 7px !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card {
+    height: 104px !important;
+    min-height: 104px !important;
+    max-height: 104px !important;
+    flex: 0 0 104px !important;
+  }
+}
