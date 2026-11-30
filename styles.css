@@ -2977,3 +2977,89 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     z-index:0!important;
   }
 }
+
+
+/* MOBILE v70 — cada sección ocupa la pantalla completa; nunca apilar páginas */
+@media screen and (max-width:700px) {
+  html, body {
+    width:100%!important;
+    height:100%!important;
+    min-height:100%!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+  }
+  body > main {
+    display:block!important;
+    width:100%!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  main .book-view {
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    padding:0!important;
+    margin:0!important;
+    overflow:hidden!important;
+  }
+  main .book-view .book-frame {
+    position:relative!important;
+    display:block!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+    overflow:hidden!important;
+  }
+  main .book-view .book-frame > .book-page:not(.active-page) {
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  main .book-view .book-frame > .book-page.active-page {
+    position:absolute!important;
+    inset:0!important;
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:14px 12px 22px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+  main .book-view .book-frame > #inicio.home-menu.active-page {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+  }
+  main .book-view .book-controls {
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:76px!important;
+    margin:0!important;
+    padding:5px 12px max(5px,env(safe-area-inset-bottom))!important;
+    background:linear-gradient(110deg,#d8f2a6,#8bcf65)!important;
+  }
+  body > footer,
+  body > nav.bottom-nav {
+    display:none!important;
+  }
+}
