@@ -173,6 +173,63 @@ app.post("/api/compare-prices", async (req, res) => {
   }
 });
 
+
+app.post("/api/analyze-product", async (req, res) => {
+  try {
+    const image = typeof req.body?.image === "string" ? req.body.image.trim() : "";
+    const mimeType = typeof req.body?.mimeType === "string" ? req.body.mimeType.trim().toLowerCase() : "";
+    const supportedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!supportedTypes.has(mimeType)) {
+      return res.status(400).json({ error: "Formato de imagen no compatible. Usa JPG, PNG o WebP." });
+    }
+    const base64 = image.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, "");
+    if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 === 1) {
+      return res.status(400).json({ error: "La imagen no tiene un contenido válido." });
+    }
+    if (base64.length > 8 * 1024 * 1024) {
+      return res.status(413).json({ error: "La imagen es demasiado grande. El máximo son 6 MB." });
+    }
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(503).json({ error: "El análisis de productos todavía no está activado: falta configurar OPENAI_API_KEY en Render." });
+    }
+
+    const upstream = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        instructions: "Analiza la fotografía de un producto de supermercado. Responde en español de España, sin inventar datos que no sean legibles. Identifica el producto, marca y formato solo si se ven con claridad; describe brevemente lo observado y señala cualquier incertidumbre. No afirmes precios ni información nutricional que no aparezcan en la imagen.",
+        input: [{
+          role: "user",
+          content: [
+            { type: "input_text", text: "Identifica el producto de esta fotografía y resume la información visible." },
+            { type: "input_image", image_url: `data:${mimeType};base64,${base64}` }
+          ]
+        }],
+        max_output_tokens: 500
+      })
+    });
+
+    const payload = await upstream.json();
+    if (!upstream.ok) {
+      return res.status(502).json({ error: friendlyAIError(payload, "No se pudo analizar la imagen. Inténtalo de nuevo.") });
+    }
+    const outputText = (payload.output || [])
+      .flatMap(part => part.content || [])
+      .filter(part => part.type === "output_text")
+      .map(part => part.text)
+      .join("\\n").trim();
+    if (!outputText) return res.status(502).json({ error: "La IA no devolvió un análisis utilizable." });
+    return res.json({ ok: true, analysis: outputText });
+  } catch (err) {
+    console.error("Product image analysis failed:", err.message);
+    return res.status(500).json({ error: "No se pudo analizar el producto. Inténtalo de nuevo." });
+  }
+});
+
 app.get("/api/health", (_req, res) => res.json({ ok: true, app: "COLLOEXPRES", ai_configured: Boolean(process.env.OPENAI_API_KEY), model: MODEL }));
 
 const MODEL = process.env.OPENAI_MODEL || "gpt-4.1-mini";
