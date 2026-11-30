@@ -1314,3 +1314,14 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .utensil-options{width:100%;margin-top:8px;padding:10px;border-radius:10px;background:#f5f7f2;border:1px solid #e2e8df}.utensil-options>strong{font-size:12px;color:var(--green)}.utensil-options p{margin:6px 0!important;font-size:12px!important;line-height:1.4}.utensil-options a{color:#176b3d;font-weight:800;text-decoration:underline}.utensil-card .utensil-buy{font-size:13px}
 
 .utensil-photo{display:block;width:100%;height:180px;object-fit:contain;padding:8px;margin:2px 0 8px;border-radius:12px;background:#fff;border:1px solid #edf0eb}.utensil-card{overflow:hidden}.utensil-photo+ h3{margin-top:0}@media(max-width:620px){.utensil-photo{height:210px}}
+
+
+/* Pepa protagonista en la portada: reutiliza el retrato del asistente */
+.home-menu .home-pepa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:min(310px,78vw);margin:0 auto 18px;text-align:center;color:var(--green)}
+.home-pepa-portrait{display:grid;place-items:center;width:clamp(150px,24vw,220px);height:clamp(150px,24vw,220px);margin:0 auto 8px;border:7px solid #fff;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#eaf4df,#d9f36a);box-shadow:0 10px 30px #123b3220}
+.home-pepa-portrait .pepa-grandma{display:block!important;position:static!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;flex:0 0 100%!important;border-radius:0!important;overflow:hidden!important}
+.home-pepa-portrait .pepa-grandma img,.home-pepa-portrait .pepa-grandma svg{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.home-pepa-placeholder{font-size:104px;line-height:1}
+.home-menu .home-pepa strong{font:900 clamp(25px,4vw,34px) Manrope,sans-serif;color:var(--green);letter-spacing:-.8px}
+.home-menu .home-pepa span:not(.home-pepa-placeholder){font-size:13px;color:#536b5b;max-width:360px;line-height:1.5}
+@media(max-width:600px){.home-menu .home-pepa{margin-bottom:14px}.home-pepa-portrait{width:160px;height:160px}.home-pepa-placeholder{font-size:84px}}
