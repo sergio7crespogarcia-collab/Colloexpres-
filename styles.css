@@ -1524,3 +1524,88 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     padding-bottom: env(safe-area-inset-bottom) !important;
   }
 }
+
+
+/* COMPACT MOBILE HOMEPAGE: keep Pepa and all eight section buttons in view */
+@media (max-width: 700px) {
+  body > main > .home-menu {
+    gap: 6px !important;
+    padding: 8px 10px 14px !important;
+  }
+  body > main > .home-menu > .home-pepa {
+    width: 100% !important;
+    margin: 0 auto 2px !important;
+    gap: 2px !important;
+  }
+  body > main > .home-menu .home-pepa-portrait {
+    width: clamp(76px, 12vh, 98px) !important;
+    height: clamp(76px, 12vh, 98px) !important;
+    border-width: 4px !important;
+    margin-bottom: 2px !important;
+  }
+  body > main > .home-menu .home-pepa strong {
+    font-size: clamp(19px, 5vw, 23px) !important;
+    line-height: 1.05 !important;
+  }
+  body > main > .home-menu .home-pepa span:not(.home-pepa-placeholder) {
+    max-width: 330px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+  body > main > .home-menu > .home-wordmark {
+    font-size: clamp(27px, 7vw, 34px) !important;
+    line-height: 1 !important;
+    letter-spacing: -1px !important;
+    margin: 0 auto 3px !important;
+  }
+  body > main > .home-menu > .main-menu-grid {
+    gap: 7px !important;
+    grid-auto-rows: minmax(94px, auto) !important;
+  }
+  body > main > .home-menu .main-menu-card {
+    min-height: 94px !important;
+    padding: 7px 7px 20px !important;
+    border-width: 2px !important;
+    border-radius: 17px !important;
+    gap: 3px !important;
+    justify-content: center !important;
+  }
+  body > main > .home-menu .main-menu-card .menu-card-icon {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    font-size: clamp(25px, 6vw, 36px) !important;
+    line-height: 1 !important;
+  }
+  body > main > .home-menu .main-menu-card strong {
+    font-size: clamp(11px, 3.3vw, 14px) !important;
+    line-height: 1.12 !important;
+  }
+  body > main > .home-menu .main-menu-card small {
+    font-size: clamp(9px, 2.6vw, 11px) !important;
+    line-height: 1.15 !important;
+  }
+  body > main > .home-menu .main-menu-card b {
+    right: 6px !important;
+    bottom: 4px !important;
+    top: auto !important;
+    transform: none !important;
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 17px !important;
+    line-height: 18px !important;
+  }
+}
+@media (max-height: 760px) and (max-width: 700px) {
+  body > main > .home-menu .home-pepa-portrait {
+    width: 68px !important;
+    height: 68px !important;
+  }
+  body > main > .home-menu > .main-menu-grid {
+    grid-auto-rows: minmax(82px, auto) !important;
+  }
+  body > main > .home-menu .main-menu-card {
+    min-height: 82px !important;
+  }
+}
