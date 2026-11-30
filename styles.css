@@ -2107,3 +2107,75 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* MOBILE v60 — final natural-flow guard; never crop Pepa, cards, or footer */
+@media screen and (max-width: 700px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  body {
+    display: block !important;
+    position: relative !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+  body > main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+  body > main > #inicio.home-menu {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+  body > main > #inicio.home-menu > .home-pepa,
+  body > main > #inicio.home-menu > .home-wordmark,
+  body > main > #inicio.home-menu > .main-menu-grid {
+    flex: 0 0 auto !important;
+  }
+  body > main > #inicio.home-menu > .main-menu-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(108px, auto)) !important;
+    grid-auto-rows: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body > main > #inicio.home-menu .main-menu-card {
+    height: auto !important;
+    min-height: 108px !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body > footer {
+    display: flex !important;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+  body > nav.bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 99999 !important;
+  }
+}
