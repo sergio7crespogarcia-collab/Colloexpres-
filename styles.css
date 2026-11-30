@@ -3063,3 +3063,19 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     display:none!important;
   }
 }
+
+
+/* MOBILE v71 — mantener siempre accesible el regreso al menú principal */
+@media screen and (max-width:700px) {
+  .book-frame > .book-page.active-page > .page-home-button {
+    position:sticky!important;
+    top:-14px!important;
+    z-index:30!important;
+    width:calc(100% + 24px)!important;
+    margin:-14px -12px 16px!important;
+    padding:14px 16px!important;
+    border-radius:0 0 14px 14px!important;
+    box-shadow:0 3px 12px #123b3220!important;
+    touch-action:manipulation!important;
+  }
+}
