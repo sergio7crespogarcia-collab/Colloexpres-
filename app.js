@@ -164,7 +164,7 @@ $("aiBtn").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 render();
 
 $("menuBtn").addEventListener("click", async () => {
