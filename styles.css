@@ -2334,3 +2334,101 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
   body > nav.bottom-nav .bottom-nav-link span {font-size:20px!important;line-height:1.1!important}
   body > nav.bottom-nav .bottom-nav-link small {font-size:10px!important;font-weight:700!important}
 }
+
+
+/* MOBILE v62 — compact eight-card dashboard; all eight actions visible together */
+@media screen and (max-width: 700px) {
+  body > main > #inicio.home-menu {
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+    padding: 7px 8px 10px !important;
+  }
+  body > main > #inicio.home-menu .home-pepa {
+    gap: 2px !important;
+    margin: 0 auto 1px !important;
+  }
+  body > main > #inicio.home-menu .home-pepa-portrait {
+    width: clamp(76px, 19vw, 88px) !important;
+    height: clamp(76px, 19vw, 88px) !important;
+    margin: 0 auto 2px !important;
+    border-width: 3px !important;
+  }
+  body > main > #inicio.home-menu .home-pepa strong {
+    font-size: clamp(18px, 4.7vw, 22px) !important;
+    line-height: 1.02 !important;
+  }
+  body > main > #inicio.home-menu .home-pepa span:not(.home-pepa-placeholder) {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    max-width: 300px !important;
+  }
+  body > main > #inicio.home-menu > .home-wordmark {
+    font-size: clamp(26px, 7vw, 32px) !important;
+    line-height: 1 !important;
+    margin: 0 auto 2px !important;
+  }
+  body > main > #inicio.home-menu > .main-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-rows: 92px !important;
+    gap: 6px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body > main > #inicio.home-menu .main-menu-card {
+    min-height: 92px !important;
+    max-height: 92px !important;
+    height: 92px !important;
+    padding: 4px 5px 17px !important;
+    gap: 2px !important;
+    border-radius: 15px !important;
+    overflow: hidden !important;
+  }
+  body > main > #inicio.home-menu .main-menu-card .menu-card-icon {
+    width: auto !important;
+    height: auto !important;
+    font-size: 24px !important;
+    line-height: 1 !important;
+    margin: 0 0 1px !important;
+  }
+  body > main > #inicio.home-menu .main-menu-card strong {
+    font-size: 11px !important;
+    line-height: 1.05 !important;
+    max-height: 2.15em !important;
+    overflow: hidden !important;
+  }
+  body > main > #inicio.home-menu .main-menu-card small {
+    font-size: 8.5px !important;
+    line-height: 1.05 !important;
+    max-height: 2.15em !important;
+    overflow: hidden !important;
+  }
+  body > main > #inicio.home-menu .main-menu-card b {
+    width: 16px !important;
+    height: 16px !important;
+    right: 4px !important;
+    bottom: 2px !important;
+    font-size: 13px !important;
+    line-height: 16px !important;
+  }
+  body > footer {
+    padding: 12px 18px !important;
+    gap: 8px !important;
+    font-size: 10px !important;
+  }
+  body > nav.bottom-nav {
+    padding: 5px 6px max(5px, env(safe-area-inset-bottom)) !important;
+  }
+  body > nav.bottom-nav .bottom-nav-link {
+    min-height: 46px !important;
+    gap: 1px !important;
+  }
+  body > nav.bottom-nav .bottom-nav-link span {
+    font-size: 17px !important;
+  }
+  body > nav.bottom-nav .bottom-nav-link small {
+    font-size: 9px !important;
+  }
+}
