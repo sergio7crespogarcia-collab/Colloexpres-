@@ -2707,3 +2707,107 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     line-height: 16px !important;
   }
 }
+
+
+/* MOBILE v66 — target the live book-page DOM created by app.js */
+@media screen and (max-width: 700px) {
+  #inicio.home-menu {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 9px 9px 12px !important;
+    gap: 8px !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+  #inicio.home-menu > .main-menu-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, 104px) !important;
+    grid-auto-rows: 104px !important;
+    align-content: start !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card {
+    display: flex !important;
+    position: relative !important;
+    flex: 0 0 104px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+    max-height: 104px !important;
+    min-width: 0 !important;
+    padding: 5px 6px 17px !important;
+    gap: 3px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > .menu-card-icon {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+    font-size: 24px !important;
+    line-height: 1 !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > strong {
+    display: block !important;
+    width: 100% !important;
+    font-size: 11px !important;
+    line-height: 1.08 !important;
+    max-height: 2.2em !important;
+    overflow: hidden !important;
+    text-align: center !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > small {
+    display: block !important;
+    width: 100% !important;
+    font-size: 9px !important;
+    line-height: 1.08 !important;
+    max-height: 2.2em !important;
+    overflow: hidden !important;
+    text-align: center !important;
+  }
+  #inicio.home-menu > .main-menu-grid > a.main-menu-card > b {
+    display: grid !important;
+    place-items: center !important;
+    position: absolute !important;
+    right: 4px !important;
+    bottom: 3px !important;
+    top: auto !important;
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 50% !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+    transform: none !important;
+  }
+  .book-view .book-frame > .book-page[data-page="0"] {
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+  }
+}
