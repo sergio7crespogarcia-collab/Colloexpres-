@@ -1389,3 +1389,58 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
  .home-menu .main-menu-grid{flex:0 0 auto!important;height:auto!important;min-height:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:minmax(142px,auto)!important;gap:9px!important;margin:0 auto!important}
  .home-menu .main-menu-card{height:auto!important;min-height:142px!important;padding:12px 8px 30px!important;overflow:visible!important;border-radius:22px!important}
 }
+
+
+/* FIX definitivo del menú: el documento desplaza y las 8 tarjetas ocupan 4 filas */
+@media(max-width:700px){
+  html,body{
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+  main{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .home-menu{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    padding:14px 12px 22px!important;
+    margin:0!important;
+    gap:12px!important;
+  }
+  .home-menu .home-pepa{flex:0 0 auto!important}
+  .home-menu .home-wordmark{flex:0 0 auto!important}
+  .home-menu .main-menu-grid{
+    display:grid!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    flex:0 0 auto!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:none!important;
+    grid-auto-rows:minmax(145px,auto)!important;
+    gap:10px!important;
+    overflow:visible!important;
+  }
+  .home-menu .main-menu-card{
+    width:100%!important;
+    height:auto!important;
+    min-height:145px!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:12px 8px 32px!important;
+  }
+  .bottom-nav{position:fixed!important;z-index:100!important;bottom:0!important}
+}
