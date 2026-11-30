@@ -3117,3 +3117,26 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
  .saved-recipe-rating{grid-template-columns:1fr}
  .recipe-entry-form{padding:14px}
 }
+
+
+/* v73 — impresión limpia de la cesta de la compra */
+.print-basket-button{width:100%;margin:0 0 16px;white-space:normal}
+#colloexpres-print-sheet{display:none}
+@media print{
+  @page{size:auto;margin:16mm}
+  html,body{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important}
+  body *{visibility:hidden!important}
+  body #colloexpres-print-sheet,
+  body #colloexpres-print-sheet *{visibility:visible!important}
+  body #colloexpres-print-sheet{
+    display:block!important;position:absolute!important;left:0!important;top:0!important;
+    width:100%!important;margin:0!important;padding:0!important;
+    color:#17251d!important;background:#fff!important;font:12pt/1.45 Arial,sans-serif!important;
+  }
+  #colloexpres-print-sheet h1{margin:0 0 5mm;font-size:21pt;color:#075b31!important}
+  #colloexpres-print-sheet h2{margin:8mm 0 3mm;padding-bottom:2mm;border-bottom:1px solid #aaa;font-size:14pt;color:#075b31!important}
+  #colloexpres-print-sheet .print-basket-date{margin:0 0 7mm;color:#555!important;font-size:10pt}
+  #colloexpres-print-sheet .print-basket-item{display:flex;gap:9px;align-items:flex-start;padding:2.5mm 0;border-bottom:1px solid #eee;break-inside:avoid}
+  #colloexpres-print-sheet .print-basket-mark{width:7mm;flex:0 0 7mm;font-size:14pt}
+  #colloexpres-print-sheet .print-basket-footer{margin-top:12mm;padding-top:3mm;border-top:1px solid #bbb;color:#666!important;font-size:9pt}
+}
