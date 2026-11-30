@@ -30,7 +30,12 @@
 <img src="https://www.google.com/s2/favicons?domain=amazon.es&sz=128" alt="">
 </div>
       
-<h1 class="home-wordmark"><span>COLLO</span><em>EXPRES</em></h1>
+<div class="home-pepa" id="homePepa" aria-label="Pepa, asistente de COLLOEXPRES">
+        <div class="home-pepa-portrait" id="homePepaPortrait" aria-hidden="true"><span class="home-pepa-placeholder">👵🏻</span></div>
+        <strong>¡Hola! Soy Pepa</strong>
+        <span>Tu ayudante para organizar la compra, los menús y ahorrar tiempo</span>
+      </div>
+      <h1 class="home-wordmark"><span>COLLO</span><em>EXPRES</em></h1>
       <div class="main-menu-grid" aria-label="Menú principal">
         <a class="main-menu-card menu-green" href="#hacer-menu"><span class="menu-card-icon">👩‍🍳</span><strong>Hacer menú</strong><small>Ideas de comidas y cenas</small><b>›</b></a>
         <a class="main-menu-card menu-yellow" href="#hacer-menu"><span class="menu-card-icon">🗓️</span><strong>Menú semanal</strong><small>Planifica toda la semana</small><b>›</b></a>
@@ -150,5 +155,25 @@
   <nav class="bottom-nav" aria-label="Navegación principal"><a href="#inicio" class="bottom-nav-link"><span>⌂</span><small>Inicio</small></a><a href="#hacer-menu" class="bottom-nav-link"><span>🍲</span><small>Menús</small></a><a href="#lista" class="bottom-nav-link"><span>🛒</span><small>Cesta</small></a><a href="#supermercados" class="bottom-nav-link"><span>🏪</span><small>Tiendas</small></a><a href="#compras-online" class="bottom-nav-link"><span>🛍️</span><small>Online</small></a></nav>
   <footer><span class="brand small"><span class="brand-mark">C</span> COLLOEXPRES</span><span>Prototipo inicial · España y Portugal</span></footer>
   <script src="app.js?v=39"></script>
+  <script>
+    // Reutiliza el retrato auténtico de Pepa del botón flotante en la portada.
+    (() => {
+      const mountPortrait = () => {
+        const source = document.querySelector('.pepa-grandma');
+        const target = document.getElementById('homePepaPortrait');
+        if (!source || !target || target.dataset.ready === 'true') return false;
+        target.replaceChildren(source.cloneNode(true));
+        target.dataset.ready = 'true';
+        return true;
+      };
+      if (mountPortrait()) return;
+      const observer = new MutationObserver(() => {
+        if (mountPortrait()) observer.disconnect();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.setTimeout(() => observer.disconnect(), 15000);
+    })();
+  </script>
+
 </body>
 </html>
