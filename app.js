@@ -1,6 +1,45 @@
 
 const $ = (id) => document.getElementById(id);
 const BASKET_STORAGE_KEY = "colloexpres-shopping-list-v1";
+
+const RECIPE_STORAGE_KEY = "colloexpres-saved-recipes-v1";
+function loadSavedRecipes(){
+  try {
+    const data=JSON.parse(localStorage.getItem(RECIPE_STORAGE_KEY)||"[]");
+    return Array.isArray(data)?data.filter(x=>x&&typeof x.title==="string").slice(0,300):[];
+  } catch(_){return [];}
+}
+function persistSavedRecipes(recipes){
+  try{localStorage.setItem(RECIPE_STORAGE_KEY,JSON.stringify(recipes));return true;}catch(_){return false;}
+}
+function saveRecipeEntry(recipe){
+  const recipes=loadSavedRecipes();
+  const title=String(recipe.title||"").trim().slice(0,160);
+  if(!title)return {ok:false,message:"Escribe el nombre de la receta."};
+  const existing=recipes.find(x=>x.title.toLocaleLowerCase("es")===title.toLocaleLowerCase("es"));
+  if(existing){
+    existing.notes=recipe.notes||existing.notes||"";
+    existing.ingredients=recipe.ingredients||existing.ingredients||"";
+    existing.steps=recipe.steps||existing.steps||"";
+    existing.category=recipe.category||existing.category||"Otras";
+    existing.source=recipe.source||existing.source||"Guardada desde COLLOEXPRES";
+    existing.updatedAt=new Date().toISOString();
+    return persistSavedRecipes(recipes)?{ok:true,duplicate:true}:{ok:false,message:"No hay espacio disponible para guardar."};
+  }
+  recipes.unshift({id:crypto.randomUUID?.()||String(Date.now()),title,category:recipe.category||"Otras",ingredients:recipe.ingredients||"",steps:recipe.steps||"",notes:recipe.notes||"",source:recipe.source||"Guardada desde COLLOEXPRES",favorite:false,rating:0,createdAt:new Date().toISOString()});
+  return persistSavedRecipes(recipes)?{ok:true}:{ok:false,message:"No se pudo guardar. Revisa el espacio disponible del dispositivo."};
+}
+function makeSaveRecipeButton(title,source,notes){
+  const button=document.createElement("button");button.type="button";button.className="recipe-save-btn";button.textContent="♡ Guardar receta";
+  button.addEventListener("click",()=>{
+    const result=saveRecipeEntry({title,source,notes});
+    button.textContent=result.ok?(result.duplicate?"✓ Ya estaba guardada":"♥ Receta guardada"):"No se pudo guardar";
+    button.disabled=Boolean(result.ok);
+    window.dispatchEvent(new CustomEvent("colloexpres:recipes-updated"));
+  });
+  return button;
+}
+
 function loadBasket(){
   try {
     const saved = JSON.parse(localStorage.getItem(BASKET_STORAGE_KEY) || "[]");
@@ -234,7 +273,10 @@ $("menuBtn").addEventListener("click", async () => {
         }catch(error){status.textContent=error.message;}
         finally{replaceDay.disabled=false;replaceDay.textContent=original;}
       });
-      card.append(h,lunch,dinner,daily,edit,replaceDay,editor);output.append(card);
+      const saveMeal=document.createElement("div");saveMeal.className="recipe-meal-save-actions";
+      saveMeal.append(makeSaveRecipeButton(day.lunch||"Comida de "+(day.day||"menú"),"Menú semanal","Plato guardado desde "+(day.day||"el menú semanal")+". Calorías estimadas: "+(day.lunch_kcal??"no indicadas")+" kcal por ración."));
+      saveMeal.append(makeSaveRecipeButton(day.dinner||"Cena de "+(day.day||"menú"),"Menú semanal","Plato guardado desde "+(day.day||"el menú semanal")+". Calorías estimadas: "+(day.dinner_kcal??"no indicadas")+" kcal por ración."));
+      card.append(h,lunch,dinner,daily,saveMeal,edit,replaceDay,editor);output.append(card);
     });
     const listTitle=document.createElement("h4");listTitle.textContent="Lista de ingredientes";output.append(listTitle);
     const ul=document.createElement("ul");
@@ -313,7 +355,10 @@ $("menuBtn").addEventListener("click", async () => {
     thermomixCreateMenu.disabled=true;thermomixCreateMenu.textContent="La IA está preparando tu menú…";thermomixMenuStatus.textContent="Generando siete días de recetas exclusivamente Thermomix "+model+"…";thermomixMenuResults.replaceChildren();
     try{const response=await fetch("/api/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo generar el menú.");if(!Array.isArray(data.days)||data.days.length!==7)throw new Error("La IA no devolvió los siete días completos. Inténtalo otra vez.");
       const summary=document.createElement("p");summary.className="menu-summary";summary.textContent=(data.summary||"Menú semanal Thermomix "+model+".")+" Las calorías son estimaciones por ración. Revisa etiquetas, posibles trazas y contaminación cruzada; comprueba también los parámetros en el manual de tu máquina.";thermomixMenuResults.append(summary);
-      data.days.forEach(day=>{const card=document.createElement("article");card.className="day-card";const h=document.createElement("h4");h.textContent=day.day||"Día";const kcal=value=>Number.isInteger(value)?" · ≈ "+value+" kcal/ración":" · kcal no disponibles";const lunch=document.createElement("p");lunch.textContent="Comida: "+(day.lunch||"Por definir")+kcal(day.lunch_kcal);const dinner=document.createElement("p");dinner.textContent="Cena: "+(day.dinner||"Por definir")+kcal(day.dinner_kcal);const total=document.createElement("p");total.className="day-calories";const daily=Number.isInteger(day.lunch_kcal)&&Number.isInteger(day.dinner_kcal)?day.lunch_kcal+day.dinner_kcal:null;total.textContent=daily===null?"Subtotal comida + cena: estimación no disponible":"Subtotal comida + cena: ≈ "+daily+" kcal/persona";card.append(h,lunch,dinner,total);thermomixMenuResults.append(card);});
+      data.days.forEach(day=>{const card=document.createElement("article");card.className="day-card";const h=document.createElement("h4");h.textContent=day.day||"Día";const kcal=value=>Number.isInteger(value)?" · ≈ "+value+" kcal/ración":" · kcal no disponibles";const lunch=document.createElement("p");lunch.textContent="Comida: "+(day.lunch||"Por definir")+kcal(day.lunch_kcal);const dinner=document.createElement("p");dinner.textContent="Cena: "+(day.dinner||"Por definir")+kcal(day.dinner_kcal);const total=document.createElement("p");total.className="day-calories";const daily=Number.isInteger(day.lunch_kcal)&&Number.isInteger(day.dinner_kcal)?day.lunch_kcal+day.dinner_kcal:null;total.textContent=daily===null?"Subtotal comida + cena: estimación no disponible":"Subtotal comida + cena: ≈ "+daily+" kcal/persona";const saves=document.createElement("div");saves.className="recipe-meal-save-actions";
+      saves.append(makeSaveRecipeButton(day.lunch||"Comida de "+(day.day||"menú"),"Thermomix","Receta de "+model+" guardada desde "+(day.day||"el menú semanal")+". Calorías estimadas: "+(day.lunch_kcal??"no indicadas")+" kcal por ración."));
+      saves.append(makeSaveRecipeButton(day.dinner||"Cena de "+(day.day||"menú"),"Thermomix","Receta de "+model+" guardada desde "+(day.day||"el menú semanal")+". Calorías estimadas: "+(day.dinner_kcal??"no indicadas")+" kcal por ración."));
+      card.append(h,lunch,dinner,total,saves);thermomixMenuResults.append(card);});
       const shopping=Array.isArray(data.shopping_list)?data.shopping_list:[];if(shopping.length){const heading=document.createElement("h3");heading.textContent="Ingredientes para la cesta";thermomixMenuResults.append(heading);const list=document.createElement("ul");shopping.forEach(item=>{const li=document.createElement("li");li.textContent=[item.quantity,item.name].filter(Boolean).join(" ");list.append(li);});thermomixMenuResults.append(list);const add=document.createElement("button");add.type="button";add.className="primary-btn";add.textContent="Añadir ingredientes a mi cesta";add.addEventListener("click",()=>{shopping.forEach(item=>addItem([item.quantity,item.name].filter(Boolean).join(" ")));thermomixMenuStatus.textContent="Ingredientes añadidos a tu cesta.";});thermomixMenuResults.append(add);}
       thermomixMenuStatus.textContent="Menú creado con IA para Thermomix "+model+". Revisa las cantidades y los parámetros antes de cocinar.";
     }catch(error){thermomixMenuStatus.textContent=error.message;}finally{thermomixCreateMenu.disabled=false;thermomixCreateMenu.textContent="Crear menú semanal Thermomix con IA";}
@@ -333,7 +378,71 @@ $("menuBtn").addEventListener("click", async () => {
   comparePage.append(retailers,results);
   if(hero)hero.remove();
   workspace.remove();
-  const pages=[home,menuPage,weekly,comparePage,basket,onlinePage,flyersPage,thermomixPage,utensilsPage];
+
+  const recipesPage=page("Mis recetas guardadas","Tu recetario personal: guarda, valora y organiza tus platos favoritos.");
+  recipesPage.insertAdjacentHTML("beforeend",`
+    <section class="recipe-library">
+      <div class="recipe-library-summary" id="recipeLibrarySummary" aria-live="polite"></div>
+      <form class="recipe-entry-form" id="recipeEntryForm">
+        <h3>＋ Añadir una receta</h3>
+        <label for="recipeTitle">Nombre del plato</label><input id="recipeTitle" maxlength="160" required placeholder="Ej. Lentejas caseras">
+        <label for="recipeCategory">Categoría</label><select id="recipeCategory"><option>Comida</option><option>Cena</option><option>Postre</option><option>Thermomix</option><option>Rápida</option><option>Otras</option></select>
+        <label for="recipeIngredients">Ingredientes y cantidades</label><textarea id="recipeIngredients" rows="3" placeholder="Ej. 300 g de lentejas, 1 zanahoria…"></textarea>
+        <label for="recipeSteps">Preparación</label><textarea id="recipeSteps" rows="4" placeholder="Escribe los pasos, tiempos y temperaturas…"></textarea>
+        <label for="recipeNotes">Notas personales</label><input id="recipeNotes" maxlength="300" placeholder="Ej. Añadir más pimentón la próxima vez">
+        <button class="primary-btn" type="submit">Guardar en mi recetario</button>
+      </form>
+      <div class="recipe-library-tools">
+        <input id="recipeFilter" type="search" placeholder="Buscar en mis recetas…">
+        <select id="recipeCategoryFilter"><option value="">Todas las categorías</option><option>Comida</option><option>Cena</option><option>Postre</option><option>Thermomix</option><option>Rápida</option><option>Otras</option></select>
+        <button type="button" class="secondary-btn" id="recipeFavoritesOnly" aria-pressed="false">☆ Solo mis mejores</button>
+      </div>
+      <div id="savedRecipeList" class="saved-recipe-list" aria-live="polite"></div>
+    </section>`);
+  const recipeTitle=recipesPage.querySelector("#recipeTitle");
+  const recipeForm=recipesPage.querySelector("#recipeEntryForm");
+  const recipeFilter=recipesPage.querySelector("#recipeFilter");
+  const recipeCategoryFilter=recipesPage.querySelector("#recipeCategoryFilter");
+  const recipeFavoritesOnly=recipesPage.querySelector("#recipeFavoritesOnly");
+  const savedRecipeList=recipesPage.querySelector("#savedRecipeList");
+  let favoritesOnly=false;
+  const renderSavedRecipes=()=>{
+    const all=loadSavedRecipes();
+    const filtered=all.filter(recipe=>(!favoritesOnly||recipe.favorite)&&(!recipeCategoryFilter.value||recipe.category===recipeCategoryFilter.value)&&((recipe.title+" "+(recipe.ingredients||"")+" "+(recipe.notes||"")).toLocaleLowerCase("es").includes(recipeFilter.value.trim().toLocaleLowerCase("es"))));
+    recipesPage.querySelector("#recipeLibrarySummary").textContent=all.length+" recetas guardadas · "+all.filter(x=>x.favorite).length+" favoritas";
+    savedRecipeList.replaceChildren();
+    if(!filtered.length){const empty=document.createElement("p");empty.className="helper-status";empty.textContent=all.length?"No hay recetas que coincidan con este filtro.":"Todavía no tienes recetas. Guarda una desde un menú o añade tu primera receta aquí.";savedRecipeList.append(empty);return;}
+    filtered.forEach(recipe=>{
+      const card=document.createElement("article");card.className="saved-recipe-card";
+      const head=document.createElement("div");head.className="saved-recipe-head";
+      const title=document.createElement("h3");title.textContent=recipe.title;
+      const category=document.createElement("span");category.className="saved-recipe-category";category.textContent=recipe.category||"Otras";head.append(title,category);
+      const rating=document.createElement("div");rating.className="saved-recipe-rating";
+      const ratingLabel=document.createElement("label");ratingLabel.textContent="Tu valoración";
+      const stars=document.createElement("select");stars.setAttribute("aria-label","Valorar "+recipe.title);stars.innerHTML='<option value="0">Sin valorar</option><option value="1">★☆☆☆☆</option><option value="2">★★☆☆☆</option><option value="3">★★★☆☆</option><option value="4">★★★★☆</option><option value="5">★★★★★</option>';stars.value=String(recipe.rating||0);
+      stars.addEventListener("change",()=>{const list=loadSavedRecipes();const item=list.find(x=>x.id===recipe.id);if(item){item.rating=Number(stars.value);persistSavedRecipes(list);}});
+      rating.append(ratingLabel,stars);
+      const favorite=document.createElement("button");favorite.type="button";favorite.className="recipe-favorite-btn";favorite.textContent=recipe.favorite?"♥ En mis mejores":"♡ Marcar como de las mejores";favorite.setAttribute("aria-pressed",String(Boolean(recipe.favorite)));
+      favorite.addEventListener("click",()=>{const list=loadSavedRecipes();const item=list.find(x=>x.id===recipe.id);if(item){item.favorite=!item.favorite;persistSavedRecipes(list);renderSavedRecipes();}});
+      card.append(head,rating,favorite);
+      if(recipe.ingredients){const ing=document.createElement("p");ing.className="saved-recipe-detail";ing.textContent="Ingredientes: "+recipe.ingredients;card.append(ing);}
+      if(recipe.steps){const steps=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Ver preparación";const body=document.createElement("p");body.textContent=recipe.steps;steps.append(summary,body);card.append(steps);}
+      if(recipe.notes){const notes=document.createElement("p");notes.className="saved-recipe-notes";notes.textContent="Nota: "+recipe.notes;card.append(notes);}
+      const actions=document.createElement("div");actions.className="saved-recipe-actions";
+      const addIngredients=document.createElement("button");addIngredients.type="button";addIngredients.className="secondary-btn";addIngredients.textContent="＋ Añadir ingredientes a la cesta";addIngredients.disabled=!recipe.ingredients;
+      addIngredients.addEventListener("click",()=>{recipe.ingredients.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).forEach(addItem);render();addIngredients.textContent="✓ Ingredientes añadidos";});
+      const remove=document.createElement("button");remove.type="button";remove.className="text-button";remove.textContent="Eliminar";remove.addEventListener("click",()=>{if(!window.confirm("¿Eliminar «"+recipe.title+"» de tu recetario?"))return;persistSavedRecipes(loadSavedRecipes().filter(x=>x.id!==recipe.id));renderSavedRecipes();});
+      actions.append(addIngredients,remove);card.append(actions);savedRecipeList.append(card);
+    });
+  };
+  recipeForm.addEventListener("submit",event=>{event.preventDefault();const result=saveRecipeEntry({title:recipeTitle.value,category:recipesPage.querySelector("#recipeCategory").value,ingredients:recipesPage.querySelector("#recipeIngredients").value,steps:recipesPage.querySelector("#recipeSteps").value,notes:recipesPage.querySelector("#recipeNotes").value,source:"Añadida manualmente"});if(!result.ok){window.alert(result.message);return;}recipeForm.reset();renderSavedRecipes();});
+  recipeFilter.addEventListener("input",renderSavedRecipes);
+  recipeCategoryFilter.addEventListener("change",renderSavedRecipes);
+  recipeFavoritesOnly.addEventListener("click",()=>{favoritesOnly=!favoritesOnly;recipeFavoritesOnly.setAttribute("aria-pressed",String(favoritesOnly));recipeFavoritesOnly.textContent=favoritesOnly?"♥ Mostrando mis mejores":"☆ Solo mis mejores";renderSavedRecipes();});
+  window.addEventListener("colloexpres:recipes-updated",renderSavedRecipes);
+  renderSavedRecipes();
+
+  const pages=[home,menuPage,weekly,comparePage,basket,onlinePage,flyersPage,thermomixPage,utensilsPage,recipesPage];
   const book=document.createElement("div");book.className="book-view";
   const frame=document.createElement("div");frame.className="book-frame";
   pages.forEach((p,i)=>{
@@ -352,6 +461,12 @@ $("menuBtn").addEventListener("click", async () => {
   book.append(controls);main.replaceChildren(book);
   let current=0;
   function show(n){current=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>{p.classList.toggle("active-page",i===current);p.setAttribute("aria-hidden",i===current?"false":"true");});controls.querySelector(".book-page-count").textContent=(current+1)+" / "+pages.length;controls.querySelector(".book-prev").disabled=current===0;controls.querySelector(".book-next").disabled=current===pages.length-1;window.scrollTo({top:0,behavior:"smooth"});}
+
+  const libraryButton=(label)=>{const button=document.createElement("button");button.type="button";button.className="primary-btn recipe-library-open";button.textContent="📚 "+label;button.addEventListener("click",()=>show(9));return button;};
+  menuPage.querySelector(".book-page-heading").append(libraryButton("Mis recetas guardadas"));
+  weekly.querySelector(".book-page-heading").append(libraryButton("Abrir mi recetario"));
+  thermomixPage.querySelector(".book-page-heading").append(libraryButton("Mis recetas guardadas"));
+
   // Enlaces directos para que cada tarjeta abra su página, también en Safari iPhone.
   const homeCards=home.querySelectorAll(".main-menu-card");
   const destinations=[1,2,3,4,5,6,8,7];
