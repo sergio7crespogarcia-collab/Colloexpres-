@@ -1,5 +1,5 @@
-const CACHE="colloexpres-v104";
-const CORE=["./","./index.html","./styles.css?v=67","./app.js?v=40","./manifest.webmanifest"];
+const CACHE="colloexpres-v105";
+const CORE=["./","./index.html","./styles.css?v=68","./app.js?v=40","./manifest.webmanifest"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await Promise.all(CORE.map(async url=>{try{const response=await fetch(url,{cache:"reload"});if(response.ok)await cache.put(url,response);}catch(_){}}));
