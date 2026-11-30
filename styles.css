@@ -1726,3 +1726,179 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     gap: 3px !important;
   }
 }
+
+
+/* MOBILE HOMEPAGE REPAIR v58 — actual markup: body > main > section#inicio */
+@media screen and (max-width: 700px) {
+  html, body {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: auto !important;
+  }
+  body {
+    display: block !important;
+    position: static !important;
+    padding: 0 0 calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+  body > main {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body > main > section.home-menu#inicio {
+    box-sizing: border-box !important;
+    position: relative !important;
+    display: grid !important;
+    width: 100% !important;
+    height: calc(100svh - 92px - env(safe-area-inset-bottom)) !important;
+    min-height: 490px !important;
+    max-height: 760px !important;
+    margin: 0 !important;
+    padding: 7px 9px 9px !important;
+    overflow: hidden !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+    gap: 5px !important;
+  }
+  body > main > section.home-menu#inicio > .home-retailer-watermark {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+  body > main > section.home-menu#inicio > .home-pepa {
+    position: relative !important;
+    z-index: 1 !important;
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    column-gap: 9px !important;
+    row-gap: 1px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    text-align: left !important;
+  }
+  body > main > section.home-menu#inicio .home-pepa-portrait {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    width: clamp(54px, 8svh, 72px) !important;
+    height: clamp(54px, 8svh, 72px) !important;
+    margin: 0 !important;
+    border: 3px solid white !important;
+  }
+  body > main > section.home-menu#inicio .home-pepa strong {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: end !important;
+    font-size: clamp(17px, 4.5vw, 22px) !important;
+    line-height: 1.05 !important;
+  }
+  body > main > section.home-menu#inicio .home-pepa span:not(.home-pepa-placeholder) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+    max-width: none !important;
+    font-size: clamp(9px, 2.5vw, 11px) !important;
+    line-height: 1.15 !important;
+  }
+  body > main > section.home-menu#inicio > .home-wordmark {
+    position: relative !important;
+    z-index: 1 !important;
+    align-self: center !important;
+    margin: 0 auto !important;
+    font-size: clamp(25px, 6.5vw, 35px) !important;
+    line-height: 1 !important;
+    letter-spacing: -1px !important;
+  }
+  body > main > section.home-menu#inicio > .main-menu-grid {
+    position: relative !important;
+    z-index: 1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+  }
+  body > main > section.home-menu#inicio .main-menu-card {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 3px 5px 16px !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+    border: 2px solid #fff !important;
+    border-radius: 17px !important;
+  }
+  body > main > section.home-menu#inicio .main-menu-card .menu-card-icon {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    font-size: clamp(20px, 3.3svh, 30px) !important;
+    line-height: 1 !important;
+  }
+  body > main > section.home-menu#inicio .main-menu-card strong {
+    width: 100% !important;
+    font-size: clamp(9px, 2.7vw, 12px) !important;
+    line-height: 1.05 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+  body > main > section.home-menu#inicio .main-menu-card small {
+    width: 100% !important;
+    font-size: clamp(8px, 2.1vw, 10px) !important;
+    line-height: 1.05 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+  body > main > section.home-menu#inicio .main-menu-card b {
+    position: absolute !important;
+    right: 4px !important;
+    bottom: 2px !important;
+    top: auto !important;
+    transform: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 13px !important;
+    line-height: 15px !important;
+  }
+  body > footer {
+    position: relative !important;
+    margin: 0 !important;
+    z-index: 1 !important;
+  }
+  body > .bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 9999 !important;
+  }
+}
