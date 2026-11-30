@@ -374,6 +374,39 @@ $("menuBtn").addEventListener("click", async () => {
   flyersPage.insertAdjacentHTML("beforeend",'<section class="flyers-panel"><p class="helper-status">Consulta folletos y promociones recientes de Carrefour, Lidl, Aldi, DIA, Eroski, Froiz, Gadis, Alcampo y otras cadenas. Las fechas y la disponibilidad pueden variar según la tienda.</p><a class="flyer-main-link" href="https://quecomprar.org/ofertas/vigo/" target="_blank" rel="noopener noreferrer"><span>📍</span><span><strong>Ofertas actuales en Vigo</strong><small>Folletos, productos y fechas de validez por supermercado</small></span><b>↗</b></a><a class="flyer-link" href="https://www.kimbino.es/ciudad/vigo/categoria/supermercados/" target="_blank" rel="noopener noreferrer"><span>📰</span><span><strong>Todos los folletos en Kimbino</strong><small>Catálogos de supermercados y tiendas en Vigo</small></span><b>↗</b></a><a class="flyer-link" href="https://www.ofertero.es/ofertas/vigo/supermercados/" target="_blank" rel="noopener noreferrer"><span>🏷️</span><span><strong>Más catálogos y promociones</strong><small>Otra recopilación de folletos vigentes en Vigo</small></span><b>↗</b></a><p class="flyer-note">Los enlaces abren páginas externas. COLLOEXPRES no controla sus publicaciones ni garantiza que cada oferta siga disponible; comprueba siempre la fecha y las condiciones del folleto.</p></section>');
   menuPage.append(menu);
   weekly.append(ai);
+
+  const printBasketButton=document.createElement("button");
+  printBasketButton.type="button";
+  printBasketButton.className="primary-btn print-basket-button";
+  printBasketButton.textContent="🖨️ Imprimir cesta de la compra";
+  printBasketButton.addEventListener("click",()=>{
+    const previous=document.getElementById("colloexpres-print-sheet");
+    if(previous)previous.remove();
+    const sheet=document.createElement("section");
+    sheet.id="colloexpres-print-sheet";
+    const heading=document.createElement("h1");heading.textContent="COLLOEXPRES · Cesta de la compra";
+    const date=document.createElement("p");date.className="print-basket-date";date.textContent="Preparada el "+new Date().toLocaleDateString("es-ES",{day:"2-digit",month:"long",year:"numeric"});
+    const pending=items.filter(item=>!item.done),completed=items.filter(item=>item.done);
+    sheet.append(heading,date);
+    const addGroup=(title,entries,checked)=>{
+      const group=document.createElement("section");group.className="print-basket-group";
+      const h=document.createElement("h2");h.textContent=title+" ("+entries.length+")";group.append(h);
+      if(!entries.length){const empty=document.createElement("p");empty.textContent="Ningún producto.";group.append(empty);}
+      entries.forEach(item=>{const row=document.createElement("div");row.className="print-basket-item";const mark=document.createElement("span");mark.className="print-basket-mark";mark.textContent=checked?"☑":"□";const name=document.createElement("span");name.textContent=item.name;row.append(mark,name);group.append(row);});
+      sheet.append(group);
+    };
+    addGroup("Pendiente de comprar",pending,false);
+    if(completed.length)addGroup("Ya comprado",completed,true);
+    if(!items.length){const empty=document.createElement("p");empty.textContent="La cesta está vacía.";sheet.append(empty);}
+    const footer=document.createElement("p");footer.className="print-basket-footer";footer.textContent="Lista creada con COLLOEXPRES";sheet.append(footer);
+    document.body.append(sheet);
+    const cleanup=()=>{sheet.remove();window.removeEventListener("afterprint",cleanup);};
+    window.addEventListener("afterprint",cleanup);
+    window.print();
+    setTimeout(()=>{if(sheet.isConnected)cleanup();},60000);
+  });
+  basket.querySelector(".book-page-heading").append(printBasketButton);
+
   basket.append(add,list,compareRow);
   comparePage.append(retailers,results);
   if(hero)hero.remove();
