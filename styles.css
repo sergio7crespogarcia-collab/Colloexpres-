@@ -1375,3 +1375,17 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
   .book-page[data-page="0"] .main-menu-card strong{font-size:clamp(13px,3.7vw,17px)!important}
   .book-page[data-page="0"] .main-menu-card small{font-size:clamp(10px,2.8vw,13px)!important}
 }
+
+
+/* FIX REAL de desplazamiento: el HTML usa main/section, no book-page */
+@media(max-width:700px){
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+ body{overscroll-behavior-y:auto!important}
+ main{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
+ .home-menu{height:auto!important;min-height:calc(100dvh - 70px)!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:12px!important;padding:12px 12px 24px!important}
+ .home-menu .home-pepa{flex:0 0 auto!important;margin:0 auto 4px!important}
+ .home-menu .home-pepa-portrait{width:clamp(118px,34vw,158px)!important;height:clamp(118px,34vw,158px)!important}
+ .home-menu .home-wordmark{flex:0 0 auto!important;margin:0 auto 5px!important}
+ .home-menu .main-menu-grid{flex:0 0 auto!important;height:auto!important;min-height:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:minmax(142px,auto)!important;gap:9px!important;margin:0 auto!important}
+ .home-menu .main-menu-card{height:auto!important;min-height:142px!important;padding:12px 8px 30px!important;overflow:visible!important;border-radius:22px!important}
+}
