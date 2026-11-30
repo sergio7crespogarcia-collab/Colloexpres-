@@ -2179,3 +2179,158 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
     z-index: 99999 !important;
   }
 }
+
+
+/* MOBILE v61 — no fixed overlays: footer and navigation stay in document flow */
+@media screen and (max-width: 700px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+  }
+  body {
+    display: block !important;
+    position: relative !important;
+    padding: 0 0 max(16px, env(safe-area-inset-bottom)) !important;
+    overflow-y: visible !important;
+  }
+  body > main {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 12px 18px !important;
+    touch-action: pan-y !important;
+  }
+  body > main > #inicio.home-menu {
+    display: flex !important;
+    position: relative !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    contain: none !important;
+    margin: 0 0 18px !important;
+    padding: 12px 10px 18px !important;
+    gap: 9px !important;
+  }
+  body > main > #inicio.home-menu > .home-pepa,
+  body > main > #inicio.home-menu > .home-wordmark,
+  body > main > #inicio.home-menu > .main-menu-grid {
+    position: relative !important;
+    flex: 0 0 auto !important;
+  }
+  body > main > #inicio.home-menu .home-pepa {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 0 auto 4px !important;
+    text-align: center !important;
+  }
+  body > main > #inicio.home-menu .home-pepa-portrait {
+    width: clamp(104px, 27vw, 126px) !important;
+    height: clamp(104px, 27vw, 126px) !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto 5px !important;
+    overflow: hidden !important;
+  }
+  body > main > #inicio.home-menu .home-pepa-image {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  body > main > #inicio.home-menu > .main-menu-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(116px, auto) !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  body > main > #inicio.home-menu .main-menu-card {
+    display: flex !important;
+    position: relative !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 116px !important;
+    max-height: none !important;
+    padding: 9px 8px 24px !important;
+    overflow: visible !important;
+    touch-action: manipulation !important;
+    pointer-events: auto !important;
+  }
+  body > main > section:not(.home-menu) {
+    position: relative !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    scroll-margin-top: 16px !important;
+  }
+  body > footer {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    z-index: 1 !important;
+  }
+  body > nav.bottom-nav {
+    display: grid !important;
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom)) !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    z-index: 2 !important;
+    background: #fff !important;
+    border-top: 1px solid #e1e7ef !important;
+    box-shadow: 0 -3px 12px #1834510c !important;
+    pointer-events: auto !important;
+  }
+  body > nav.bottom-nav .bottom-nav-link {
+    display: flex !important;
+    position: relative !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    z-index: 3 !important;
+  }
+  body > nav.bottom-nav .bottom-nav-link span {font-size:20px!important;line-height:1.1!important}
+  body > nav.bottom-nav .bottom-nav-link small {font-size:10px!important;font-weight:700!important}
+}
