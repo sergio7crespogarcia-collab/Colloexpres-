@@ -359,6 +359,17 @@ $("menuBtn").addEventListener("click", async () => {
     event.preventDefault();
     show(destinations[index] ?? 1);
   }));
+  // Respaldo de navegación en captura: los botones siguen funcionando aunque otra capa intercepte el toque.
+  main.addEventListener("click",event=>{
+    const card=event.target.closest(".main-menu-card");
+    if(!card || !home.contains(card)) return;
+    const index=Array.prototype.indexOf.call(homeCards,card);
+    if(index<0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    show(destinations[index] ?? 1);
+  },true);
+
   const targets={"#hacer-menu":1,"#menuResults":1,"#supermercados":3,"#lista":4,"#comparar":4,"#results":3};
   main.addEventListener("click",event=>{
     const link=event.target.closest('a[href^="#"]');
