@@ -2936,3 +2936,44 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
   #inicio.home-menu .home-pepa-bubble span { font-size:9.5px!important; }
   #inicio.home-menu > .main-menu-grid > a.main-menu-card { grid-template-columns:28px minmax(0,1fr) 16px!important; min-height:76px!important; padding:6px 5px!important; gap:2px 4px!important; }
 }
+
+
+/* MOBILE v69 — corregir navegación de portada y evitar que las tarjetas queden recortadas */
+@media screen and (max-width: 700px) {
+  #inicio.home-menu.book-page.active-page {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    padding-bottom:18px!important;
+  }
+  #inicio.home-menu.book-page.active-page > .main-menu-grid {
+    flex:0 0 auto!important;
+    position:relative!important;
+    z-index:5!important;
+    pointer-events:auto!important;
+  }
+  #inicio.home-menu.book-page.active-page > .main-menu-grid > a.main-menu-card {
+    position:relative!important;
+    z-index:6!important;
+    pointer-events:auto!important;
+    cursor:pointer!important;
+  }
+  #inicio.home-menu.book-page.active-page > .home-pepa,
+  #inicio.home-menu.book-page.active-page > .home-wordmark {
+    flex:0 0 auto!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+  #inicio.home-menu.book-page.active-page > .home-retailer-watermark {
+    pointer-events:none!important;
+    z-index:0!important;
+  }
+}
