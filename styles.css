@@ -1444,3 +1444,83 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
   }
   .bottom-nav{position:fixed!important;z-index:100!important;bottom:0!important}
 }
+
+/* MOBILE ROOT SCROLL FIX: current markup is body > main > section.home-menu */
+@media (max-width: 700px) {
+  html {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: scroll !important;
+    scroll-padding-bottom: 150px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  body {
+    display: block !important;
+    position: relative !important;
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important;
+    overscroll-behavior-y: auto !important;
+  }
+  body > main {
+    display: block !important;
+    position: relative !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 12px !important;
+    touch-action: pan-y !important;
+  }
+  body > main > .home-menu {
+    display: flex !important;
+    position: relative !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 -12px 20px !important;
+    padding: 14px 12px 24px !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+  }
+  body > main > .home-menu > .home-pepa,
+  body > main > .home-menu > .home-wordmark {
+    flex: 0 0 auto !important;
+  }
+  body > main > .home-menu > .main-menu-grid {
+    display: grid !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(150px, auto) !important;
+    gap: 10px !important;
+  }
+  body > main > .home-menu .main-menu-card {
+    display: flex !important;
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 150px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    touch-action: manipulation !important;
+  }
+  body > .bottom-nav {
+    position: fixed !important;
+    z-index: 1000 !important;
+    bottom: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+}
