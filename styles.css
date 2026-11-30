@@ -1325,3 +1325,5 @@ body > #pepaChat.pepa-voice-mode #pepaVoiceControls{display:grid!important}
 .home-menu .home-pepa strong{font:900 clamp(25px,4vw,34px) Manrope,sans-serif;color:var(--green);letter-spacing:-.8px}
 .home-menu .home-pepa span:not(.home-pepa-placeholder){font-size:13px;color:#536b5b;max-width:360px;line-height:1.5}
 @media(max-width:600px){.home-menu .home-pepa{margin-bottom:14px}.home-pepa-portrait{width:160px;height:160px}.home-pepa-placeholder{font-size:84px}}
+
+.home-pepa-portrait .home-pepa-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;border-radius:50%}
