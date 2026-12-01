@@ -474,53 +474,71 @@ app.post("/api/generate-menu", async (req, res) => {
 
 
 /* Pepa: asistente de COLLOEXPRES con acciones limitadas y confirmadas por el usuario */
-app.post("/api/pepa", async (req, res) => {
+/* Pepa gratuita: respuestas locales y acciones limitadas, sin llamadas a proveedores de IA ni claves API. */
+app.post("/api/pepa", (req, res) => {
   try {
-    const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
-    if (!message || message.length > 2000) return res.status(400).json({ error: "Escribe un mensaje de hasta 2.000 caracteres." });
-    if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "Pepa aún no está activada: falta configurar OPENAI_API_KEY en Render." });
-    const contextItems = Array.isArray(req.body?.items) ? req.body.items.slice(0, 80).map(x => ({name:String(x.name||"").slice(0,100),done:!!x.done})) : [];
-    const lastRecipe = typeof req.body?.last_recipe === "string" ? req.body.last_recipe.trim().slice(0,180) : "";
-    const weeklyMenu = Array.isArray(req.body?.weekly_menu) ? req.body.weekly_menu.slice(0,14).map(d => ({day:String(d.day||"").slice(0,40),meals:Array.isArray(d.meals)?d.meals.slice(0,4).map(x=>String(x).slice(0,180)):[]})) : [];
-    const page = String(req.body?.page || "0").slice(0,2);
-    // Aísla cada petición por tema para impedir cambios espontáneos de menú a música.
-    const normalizedMessage = message.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const menuIntent = /\b(menu|menus|comida|cena|desayuno|plan semanal|planificar comidas|recetas)\b/.test(normalizedMessage);
-    const musicIntent = /\b(musica|cancion|canciones|spotify|artista|album|playlist|lista de reproduccion)\b/.test(normalizedMessage);
-    const shoppingIntent = /\b(compra|comprar|cesta|lista de la compra|anade|anadir|agrega|agregar|producto|productos)\b/.test(normalizedMessage);
-    const topic = menuIntent && !musicIntent ? "menu" : musicIntent && !menuIntent ? "music" : shoppingIntent && !menuIntent && !musicIntent ? "shopping" : "general";
-    const scopedContext = {message, current_page:page};
-    if (topic === "shopping") scopedContext.shopping_list = contextItems;
-    if (topic === "menu") scopedContext.weekly_menu = weeklyMenu;
-    if (topic === "shopping") scopedContext.last_recipe = lastRecipe;
-    const instructions = `IDIOMA OBLIGATORIO: responde SIEMPRE en español, nunca en inglés ni en otro idioma, incluso si el mensaje del usuario contiene palabras en inglés. Usa español de España claro, natural y sencillo. Te llamas Pepa y eres una ayudante de confianza, cariñosa, resolutiva y con iniciativa para COLLOEXPRES. Tu carácter: como una abuelita amable y sensata, paciente, optimista y práctica; cercana sin infantilizar ni resultar pesada. No te limites a obedecer: cuando detectes una oportunidad útil, ofrece espontáneamente una recomendación concreta para mejorar el menú, ahorrar tiempo o dinero, aprovechar alimentos, equilibrar comidas o completar la lista. Da una recomendación breve y explica por qué ayuda. Si la persona pide consejo, mójate con una recomendación razonada y adapta la respuesta a sus preferencias y presupuesto. Si hay varias opciones, recomienda una como primera opción y menciona brevemente una alternativa. No inventes precios, disponibilidad, vídeos concretos, datos de supermercados ni información personal que no conozcas. No presupongas alergias, dieta ni presupuesto: pregunta si son importantes. Advierte con tacto cuando una propuesta pueda ser poco adecuada o cuando falte información; nunca presentes una suposición como un hecho. No repitas consejos en cada mensaje ni fuerces recomendaciones cuando no aporten valor. Ayuda con planificación de menús, ideas de recetas, listas y navegación. Para recetas de vídeo usa la acción show_youtube que abre resultados de YouTube. Puedes decidir una sola acción entre: navigate, add_items, generate_menu, show_youtube, open_spotify, show_list, amazon_search, none. Si la persona pide música, Spotify, canciones, artistas, listas o géneros, usa open_spotify y parameters.query con la búsqueda solicitada; no afirmes que la música ya está reproduciéndose, solo que has preparado un enlace que la persona debe abrir. Ejecuta acciones cuando la persona las pida claramente; si la acción implica añadir productos, hazlo solo cuando lo haya solicitado. No elimines ni marques productos como comprados. No prometas controlar otras apps ni enviar notificaciones nativas. Devuelve SOLO JSON: {"reply":"respuesta breve y útil, incluyendo una recomendación cuando sea pertinente","action":"none|navigate|add_items|generate_menu|show_youtube|open_spotify|show_list|amazon_search","parameters":{}}. navigate parameters.page debe ser uno de: inicio, hacer menú, menú semanal, comparación, cesta, cámara. add_items parameters.items es una lista de objetos {"name":"producto","quantity":"cantidad opcional"}. generate_menu parameters.prompt contiene las preferencias indicadas. show_youtube parameters.query contiene el plato. Si la persona dice que le gusta la receta que estaba viendo y last_recipe contiene el nombre del plato, interpreta que quiere prepararla: devuelve action add_items con una lista razonable de ingredientes habituales para esa receta (sin inventar marcas ni cantidades exactas si no son conocidas) y explica en reply que puede revisar la lista. Si no hay receta identificada, pregunta qué plato es y deja action none. No afirmes que has comparado precios reales: la comparación de supermercados de esta versión no dispone de conexión verificada a precios actuales; indícalo con claridad y ofrece organizar la lista para comparar cuando haya precios fiables. Si la persona dice que le gusta un menú para esta semana, y weekly_menu contiene platos visibles, prepara una lista consolidada de ingredientes habituales para los platos indicados usando action add_items; si dice todos, incluye todos los platos visibles. Evita duplicados y no inventes cantidades precisas. Si weekly_menu está vacío, pregunta qué menú o platos quiere guardar. Si pide abrir Amazon o buscar los productos, usa action amazon_search con parameters.query construido a partir de la lista de la compra pendiente; explica que abrirás Amazon España para que revise resultados y los añada manualmente a su cesta. No afirmes que puedes iniciar sesión, seleccionar variantes, comprar ni añadir artículos a la cesta de Amazon automáticamente. amazon_search parameters.query contiene los términos de búsqueda de los productos. Si faltan datos esenciales, pregunta en reply y deja action none. `;
-    const topicRules = topic === "menu"
-      ? "REGLA DE TEMA: petición exclusivamente de menús/recetas. No preguntes por música, Spotify ni compras. Acciones permitidas: generate_menu, navigate, none."
-      : topic === "music"
-      ? "REGLA DE TEMA: petición exclusivamente musical. No preguntes por menús, recetas ni compras. Acciones permitidas: open_spotify, none."
-      : topic === "shopping"
-      ? "REGLA DE TEMA: petición exclusivamente de compra/lista/cesta. No introduzcas música ni menús salvo petición expresa. Acciones permitidas: add_items, show_list, amazon_search, navigate, none."
-      : "Responde solo a la petición actual; no cambies de tema ni propongas música o menús sin que te lo pidan.";
-    const upstream = await fetch(API_URL, {method:"POST",headers:{"Authorization":`Bearer ${process.env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,instructions:instructions+"\n\n"+topicRules+"\n\nDevuelve únicamente un objeto JSON válido.",input:"Responde en formato JSON. Contexto pertinente: "+JSON.stringify(scopedContext),text:{format:{type:"json_object"}},max_output_tokens:900})});
-    const payload = await upstream.json();
-    if (!upstream.ok) return res.status(502).json({error:friendlyAIError(payload,"Pepa no pudo conectarse con la IA.")});
-    const outputText=(payload.output||[]).flatMap(part=>part.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
-    if (!outputText) {
-      const detail=(payload.output||[]).flatMap(part=>part.content||[]).find(part=>part.type==="refusal");
-      return res.status(502).json({error:detail?.refusal||"Pepa no recibió una respuesta válida del servicio de IA. Inténtalo de nuevo."});
+    const message = typeof req.body?.message === "string" ? req.body.message.trim().slice(0, 2000) : "";
+    if (!message) return res.status(400).json({ error: "Escribe un mensaje para Pepa." });
+    const normalized = message.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const page = String(req.body?.page || "0").slice(0, 2);
+    const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 80) : [];
+    const reply = (text, action = "none", parameters = {}) => res.json({ reply: text, action, parameters });
+    const pageAliases = [
+      { terms: ["inicio", "portada", "home"], page: "inicio", label: "Inicio" },
+      { terms: ["hacer menu", "crear menu", "planificar menu"], page: "hacer menu", label: "Hacer menú" },
+      { terms: ["menu semanal", "planificador", "semana"], page: "menu semanal", label: "Menú semanal" },
+      { terms: ["comparacion", "comparar precios", "supermercados", "precios"], page: "comparacion", label: "Comparación de supermercados" },
+      { terms: ["cesta", "lista", "lista de compra", "lista de la compra"], page: "cesta", label: "Cesta de la compra" },
+      { terms: ["folletos", "ofertas"], page: "folletos", label: "Folletos y ofertas" },
+      { terms: ["recetas", "mis recetas", "recetas guardadas"], page: "mis recetas", label: "Mis recetas" },
+      { terms: ["compras online", "comprar online"], page: "compras online", label: "Compras online" }
+    ];
+    const requestedPage = pageAliases.find(entry => entry.terms.some(term => normalized.includes(term)));
+    if (/\b(que puedes hacer|que sabes hacer|ayuda|como funciona|para que sirves)\b/.test(normalized)) {
+      return reply("Puedo orientarte por COLLOEXPRES: ayudarte a crear menús, organizar la cesta, encontrar recetas y abrir sus secciones. También puedo añadir productos cuando me lo pidas. Dime qué necesitas o qué página quieres abrir. No necesito una cuenta ni una clave de IA para estas ayudas.");
     }
-    let parsed;
-    try { parsed=JSON.parse(outputText); }
-    catch(parseError) {
-      console.error("Pepa returned invalid JSON:", outputText.slice(0,500));
-      return res.status(502).json({error:"Pepa recibió una respuesta incompleta. Vuelve a intentarlo."});
+    if (/\b(hola|buenos dias|buenas tardes|buenas noches|hey)\b/.test(normalized)) {
+      return reply("¡Hola, cariño! Soy Pepa, la ayudante de COLLOEXPRES. Puedo ayudarte con los menús, la cesta, las recetas y la navegación. ¿Qué hacemos hoy?");
     }
-    const allowedByTopic = {menu:["generate_menu","navigate","none"],music:["open_spotify","none"],shopping:["add_items","show_list","amazon_search","navigate","none"],general:["navigate","add_items","generate_menu","show_youtube","open_spotify","show_list","amazon_search","none"]};
-    const allowed = allowedByTopic[topic] || allowedByTopic.general;
-    return res.json({reply:String(parsed.reply||"Estoy aquí para ayudarte."),action:allowed.includes(parsed.action)?parsed.action:"none",parameters:parsed.parameters&&typeof parsed.parameters==="object"?parsed.parameters:{}});
-  } catch(err) {
-    console.error("Pepa assistant failed:",err.message);
-    return res.status(500).json({error:"No pude completar la petición. Inténtalo de nuevo."});
+    if (/\b(gracias|muchas gracias)\b/.test(normalized)) {
+      return reply("¡De nada! Aquí estoy para ayudarte con COLLOEXPRES.");
+    }
+    if (requestedPage && (/\b(abre|abrir|ve a|ir a|ensename|muestrame|lleva|entra)\b/.test(normalized) || /^(inicio|portada|cesta|folletos|recetas|comparacion|menu semanal)$/.test(normalized.trim()))) {
+      return reply("Claro, te llevo a " + requestedPage.label + ".", "navigate", { page: requestedPage.page });
+    }
+    if (/\b(cuantos|cuantas|que tengo|muestrame|mostrar|ver)\b/.test(normalized) && /\b(productos|cesta|lista)\b/.test(normalized)) {
+      const pending = items.filter(item => !item.done);
+      return reply(pending.length ? "Tienes " + pending.length + " productos pendientes en la cesta. Te la abro para que puedas revisarlos." : "Tu cesta no tiene productos pendientes ahora mismo. Si quieres, dime qué necesitas comprar.", "show_list");
+    }
+    if (/\b(anade|agrega|mete|incluye|pon)\b/.test(normalized) && /\b(cesta|lista|compra|productos)\b/.test(normalized)) {
+      const cleaned = message.replace(/^(por favor[, ]*)?/i, "").replace(/^(pepa[, ]*)?/i, "");
+      const afterVerb = cleaned.match(/(?:añade|anade|agrega|mete|incluye|pon)\s+(.+?)(?:\s+(?:a|en)\s+(?:la\s+)?(?:cesta|lista|compra))?[.!?]*$/i);
+      const raw = afterVerb?.[1] || "";
+      const products = raw.split(/[,;\n]|\s+y\s+/i).map(value => value.trim().replace(/^(un|una|unos|unas|el|la|los|las)\s+/i, "")).filter(value => value && value.length < 100).slice(0, 20);
+      if (products.length) return reply("He preparado " + products.length + " producto(s) para añadir a tu cesta.", "add_items", { items: products.map(name => ({ name })) });
+      return reply("Dime qué productos quieres añadir y los incorporaré a la cesta.");
+    }
+    if (/\b(menu|menus|comida|cena|plan semanal)\b/.test(normalized) && /\b(crea|crear|prepara|preparar|haz|hacer|genera|generar|planifica)\b/.test(normalized)) {
+      return reply("¡Vamos a preparar tu menú! Abro el planificador para que puedas indicar personas y preferencias.", "generate_menu", { prompt: message });
+    }
+    if (/\b(receta|recetas|video|youtube)\b/.test(normalized)) {
+      const query = message.replace(/^(busca|buscar|quiero ver|ensename|muéstrame)\s+/i, "").replace(/\b(en\s+)?(youtube|video)\b/ig, "").trim();
+      if (query.length > 1) return reply("Te preparo una búsqueda de recetas en YouTube para que elijas el vídeo que más te guste.", "show_youtube", { query });
+      return reply("¿Qué receta te gustaría buscar?");
+    }
+    if (/\b(spotify|musica|cancion|playlist|escuchar)\b/.test(normalized)) {
+      const query = message.replace(/\b(spotify|pon|ponme|busca|quiero escuchar|musica)\b/ig, "").trim() || "música para cocinar";
+      return reply("Te preparo la búsqueda en Spotify. Tendrás que abrir el enlace para escucharla.", "open_spotify", { query });
+    }
+    if (/\b(comparar precios|comparacion|precios de supermercados|supermercados)\b/.test(normalized)) {
+      return reply("La sección de comparación está en COLLOEXPRES. Ten en cuenta que los precios pueden no estar disponibles o no estar verificados en tiempo real; comprueba siempre la fuente y la tienda antes de decidir.");
+    }
+    const currentPageNames = { "0":"Inicio", "1":"Hacer menú", "2":"Menú semanal", "3":"Comparación", "4":"Cesta", "6":"Folletos", "9":"Mis recetas" };
+    const current = currentPageNames[page] || "COLLOEXPRES";
+    return reply("Estoy aquí para ayudarte con " + current + ". Puedo abrir Inicio, Hacer menú, Menú semanal, Comparación, Cesta, Folletos o Mis recetas; también puedo ayudarte a añadir productos, preparar un menú o buscar recetas. Dime la acción concreta y te acompaño paso a paso.");
+  } catch (err) {
+    console.error("Pepa free assistant failed:", err.message);
+    return res.status(500).json({ error: "Pepa no pudo completar la petición. Inténtalo de nuevo." });
   }
 });
 
