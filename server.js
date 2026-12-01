@@ -485,9 +485,9 @@ app.post("/api/pepa", (req, res) => {
     const reply = (text, action = "none", parameters = {}) => res.json({ reply: text, action, parameters });
     const pageAliases = [
       { terms: ["inicio", "portada", "home"], page: "inicio", label: "Inicio" },
-      { terms: ["hacer menu", "crear menu", "planificar menu"], page: "hacer menu", label: "Hacer menú" },
-      { terms: ["menu semanal", "planificador", "semana"], page: "menu semanal", label: "Menú semanal" },
-      { terms: ["comparacion", "comparar precios", "supermercados", "precios"], page: "comparacion", label: "Comparación de supermercados" },
+      { terms: ["hacer menu", "crear menu", "planificar menu"], page: "hacer menú", label: "Hacer menú" },
+      { terms: ["menu semanal", "planificador", "semana"], page: "menú semanal", label: "Menú semanal" },
+      { terms: ["comparacion", "comparar precios", "supermercados", "precios"], page: "comparación", label: "Comparación de supermercados" },
       { terms: ["cesta", "lista", "lista de compra", "lista de la compra"], page: "cesta", label: "Cesta de la compra" },
       { terms: ["folletos", "ofertas"], page: "folletos", label: "Folletos y ofertas" },
       { terms: ["recetas", "mis recetas", "recetas guardadas"], page: "mis recetas", label: "Mis recetas" },
