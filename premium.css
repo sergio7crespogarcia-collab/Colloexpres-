@@ -230,3 +230,45 @@ footer { color: var(--ce-muted); padding: 30px 20px 100px; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Hotfix visual: prevalece sobre las reglas heredadas del modo libro de styles.css. */
+.book-view { background: var(--ce-cream) !important; }
+.book-frame { max-width: 1180px !important; border: 0 !important; border-radius: 28px !important; box-shadow: var(--ce-shadow) !important; background: var(--ce-cream) !important; }
+.book-page.active-page { padding: clamp(14px, 3vw, 34px) !important; background: var(--ce-cream) !important; }
+.book-page.active-page .home-menu {
+  min-height: 100% !important; margin: 0 !important; padding: clamp(22px, 4vw, 48px) !important;
+  display: flex !important; flex-direction: column !important; justify-content: center !important;
+  gap: 22px !important; border: 1px solid var(--ce-line) !important; border-radius: 28px !important;
+  background: linear-gradient(180deg, #fff 0%, #f7f8f3 100%) !important; box-shadow: var(--ce-shadow) !important;
+}
+.book-page.active-page .home-menu .home-wordmark { margin: 0 auto 8px !important; color: var(--ce-forest) !important; font-family: Manrope, sans-serif !important; font-size: clamp(38px, 6vw, 68px) !important; letter-spacing: -.065em !important; }
+.book-page.active-page .home-menu .home-wordmark em { color: #c28c3e !important; }
+.book-page.active-page .home-menu .main-menu-grid { width: 100% !important; max-width: 980px !important; margin: 0 auto !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; }
+.book-page.active-page .home-menu .main-menu-card {
+  position: relative !important; min-height: 142px !important; padding: 22px 54px 22px 22px !important;
+  display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important;
+  gap: 9px !important; border: 1px solid var(--ce-line) !important; border-radius: 22px !important;
+  background: #fff !important; color: var(--ce-ink) !important; box-shadow: 0 8px 24px rgba(23,63,53,.06) !important;
+}
+.book-page.active-page .home-menu .main-menu-card:hover { transform: translateY(-3px) !important; box-shadow: var(--ce-shadow) !important; }
+.book-page.active-page .home-menu .main-menu-card strong { color: var(--ce-forest) !important; font: 800 17px/1.2 Manrope, sans-serif !important; }
+.book-page.active-page .home-menu .main-menu-card small { color: var(--ce-muted) !important; font-size: 12px !important; line-height: 1.45 !important; }
+.book-page.active-page .home-menu .menu-card-icon { position: static !important; transform: none !important; width: 42px !important; height: 42px !important; border-radius: 14px !important; background: var(--ce-sage) !important; font-size: 22px !important; }
+.book-page.active-page .home-menu .main-menu-card b { position: absolute !important; top: 50% !important; right: 20px !important; bottom: auto !important; transform: translateY(-50%) !important; color: #91a294 !important; font-size: 26px !important; }
+.book-page.active-page .home-menu .menu-green { background: #f1f7ed !important; }
+.book-page.active-page .home-menu .menu-yellow { background: #fbf5e9 !important; }
+.book-page.active-page .home-menu .menu-blue { background: #eef6f8 !important; }
+.book-page.active-page .home-menu .menu-peach { background: #fbf1eb !important; }
+.book-controls button { background: var(--ce-forest) !important; box-shadow: 0 6px 18px rgba(23,63,53,.18) !important; }
+@media (max-width: 600px) {
+  .book-view { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important; }
+  .book-page.active-page { padding: 8px !important; }
+  .book-page.active-page .home-menu { padding: 20px 12px !important; gap: 16px !important; }
+  .book-page.active-page .home-menu .main-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; }
+  .book-page.active-page .home-menu .main-menu-card { min-height: 150px !important; padding: 15px 12px !important; border-radius: 17px !important; gap: 8px !important; }
+  .book-page.active-page .home-menu .menu-card-icon { width: 36px !important; height: 36px !important; font-size: 19px !important; }
+  .book-page.active-page .home-menu .main-menu-card strong { font-size: 13px !important; }
+  .book-page.active-page .home-menu .main-menu-card small { font-size: 10px !important; }
+  .book-page.active-page .home-menu .main-menu-card b { right: 10px !important; bottom: 8px !important; top: auto !important; transform: none !important; font-size: 21px !important; }
+}
